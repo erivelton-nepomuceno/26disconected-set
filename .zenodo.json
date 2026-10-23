@@ -1,0 +1,32 @@
+{
+  "title": "Reproducible code for 'A novel approach to the floating-point computation of the stationary regime of discrete maps using disconnected stability sets'",
+  "upload_type": "software",
+  "description": "Single Python script and Jupyter notebook reproducing every number and figure of the paper (logistic, sine and Lozi maps; mpmath arbitrary precision and IEEE binary32/binary64).",
+  "creators": [
+    {
+      "name": "Nepomuceno, Erivelton G.",
+      "affiliation": "Maynooth University"
+    },
+    {
+      "name": "Mendes, Eduardo M. A. M.",
+      "affiliation": "Universidade Federal de Minas Gerais"
+    },
+    {
+      "name": "Oliveira, Diego C. R.",
+      "affiliation": "Universidade Federal de São João del-Rei"
+    },
+    {
+      "name": "Butusov, Denis N.",
+      "affiliation": "Saint Petersburg Electrotechnical University LETI"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "floating-point arithmetic",
+    "discrete maps",
+    "stability set",
+    "chaos",
+    "reproducibility"
+  ],
+  "access_right": "open"
+}

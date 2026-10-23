@@ -1,0 +1,576 @@
+%% Manuscript prepared for Nonlinear Science (Elsevier, ISSN 3050-5178)
+%% Class: elsarticle (available in Elsevier Editorial Manager and on CTAN).
+\documentclass[preprint,12pt]{elsarticle}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{lineno}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+\DeclareMathSymbol{\sm}{\mathbin}{AMSa}{"39}
+
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\dd}{\delta}
+
+\journal{Nonlinear Science}
+
+\begin{document}
+\linenumbers
+
+\begin{frontmatter}
+
+\title{A novel approach to the floating-point computation of the stationary regime of discrete maps using disconnected stability sets}
+
+\author[a]{Erivelton G. Nepomuceno\corref{cor1}}
+\ead{erivelton.nepomuceno@mu.ie}
+\author[b]{Eduardo M. A. M. Mendes}
+\author[c]{Daniela C. R. Oliveira}
+\author[d]{Denis Butusov}
+
+\cortext[cor1]{Corresponding author.}
+
+\affiliation[a]{organization={Centre for Ocean Energy Research, Department of Electronic Engineering, Maynooth University},
+  city={Maynooth}, postcode={W23 F2H6}, state={Co. Kildare}, country={Ireland}}
+\affiliation[b]{organization={Department of Electronics Engineering, Federal University of Minas Gerais},
+  city={Belo Horizonte}, state={MG}, country={Brazil}}
+\affiliation[c]{organization={Department of Mathematics and Statistics, Federal University of S\~ao Jo\~ao del-Rei},
+  city={S\~ao Jo\~ao del-Rei}, state={MG}, country={Brazil}}
+\affiliation[d]{organization={Youth Research Institute, Saint Petersburg Electrotechnical University ``LETI''},
+  addressline={5 Professora Popova st.}, postcode={197376}, city={Saint Petersburg}, country={Russia}}
+
+\begin{abstract}
+Numerical simulation plays a vital role in the investigation of nonlinear systems, and efficient algorithms running on powerful computers are now used to solve many problems in nonlinear science. Nevertheless, the drawbacks of finite-precision arithmetic remain. In this work we propose an approach based on the basin of attraction of fixed points, which we call the disconnected stability set, to analyse the computation of the stationary regime of discrete maps in floating-point arithmetic. We prove that, for topologically exact maps, the stability set associated with an unstable periodic orbit is dense; for the logistic map with $r=4$ it additionally follows a Beta$(1/2,1/2)$ distribution. Consequently, every interval created by a rounding operation contains two or more starting points that lead the solution to different stationary regimes, and this situation cannot be resolved by increasing the number of bits. We show explicitly two numbers that round to the same single-precision value but converge, respectively, to the fixed point and to the period-2 orbit. To show that the phenomenon is not specific to the logistic map, we repeat the analysis for the transcendental sine map $x\mapsto\sin(\pi x)$: its stability set is also dense, but follows no density, and in both maps the iteration at which an orbit leaves the unstable fixed point grows linearly with the working precision, with slope $\ln 10/\ln|f'(x^*)|$ per decimal digit. These results extend to other chaotic parameters of both families whenever the attractor is a single interval; a two-band case shows where density fails. In the two-dimensional Lozi map the stability set becomes the stable manifold of the saddle, which still accumulates on the whole attractor, and the same precision law holds within $0.6\%$. The results indicate that, in many situations, the stationary regime cannot be reliably observed when orbits of discrete maps are computed in floating-point arithmetic. All results are reproducible with a single open-source script.
+\end{abstract}
+
+\begin{keyword}
+Dynamical systems \sep Computer simulation \sep Floating-point arithmetic \sep Logistic map \sep Sine map \sep Chaotic parameters \sep Basin of attraction \sep Unstable fixed points \sep Reproducibility
+\end{keyword}
+
+\end{frontmatter}
+
+%% ---------------------------------------------------------------------------
+\section{Introduction}\label{sec:intro}
+
+Experimental studies of nonlinear maps usually involve numerical simulation based on floating-point arithmetic \cite{PC1987,IEE2008,Ove2001,Gol1991,Pal2007,BOT2015}. Such maps are recursive functions \cite{Kap2000,Nep2014,Fei1978,MNK2018,LFS+2009}, which are ubiquitous in many fields. Recursive functions are used to solve a variety of problems, from numerical algorithms for differential equations \cite{BKP+2018}, system identification \cite{NP1990,Bil2013,Lju1987}, cryptography \cite{MYCW2015,WWLC2011}, communication \cite{BBA+2003} and optimisation techniques \cite{ABM+2007} to machine learning \cite{WD1992}. Efficient algorithms have recently been developed to solve many problems in nonlinear science, and new trends can be observed, such as methods based on interval arithmetic \cite{Gal2013,Galias2015,AHL2025} or on symmetric integration \cite{BKP+2018}. The stability and bifurcation analysis of chaotic systems continues to attract the attention of many researchers \cite{GT2022,SD2022,DM2021}, including the topological characterisation of chaotic attractors through their unstable periodic orbits \cite{MLR2025}. Several approaches are based on the analysis of finite-precision errors \cite{NM2017,MN2016,Nep2014}, such as the lower bound error \cite{NMS+2018}, which can be used to detect unreliable orbits. These examples show that this is an active topic of research; yet problems with the computation of recursive functions remain.
+
+A widespread practice in the analysis of nonlinear dynamical systems is to iterate a map a \textit{sufficient} number of times to discard the transient. The authors of \cite{WSL2013} analyse the effects of double-precision errors using 1200 iterations, of which the first 600 are discarded to avoid transient effects. Ott \cite{Ott2002} applied a similar strategy to build a bifurcation diagram, using 1000 iterates and discarding the first 500. Bifurcation diagrams have commonly been built with this notion of a transient period \cite{Agu1996a,CT1997,GS2000b,Ott2002,Gilmore2011,THA2011,SJT2013,FSB2014,Say2015,MPH2016,CML2017,CM2018,Rou2019,WKD2019}. To illustrate this situation, consider the numerical analysis in Section~4 (``Numerical analysis: Emergence of chaos'') of \cite{WKD2019}:
+\begin{quote}
+In this section, dynamical behaviours of the proposed implicit common-emitter Colpitts oscillator (Fig. 1a) are numerically investigated through Eq. (4) using fourth order Runge-Kutta scheme with time step size $\delta t = 0.005$. Thus, Eq. (4) is integrated for a sufficiently long time so as to plot bifurcation diagrams, largest Lyapunov exponents (LLEs), phase portraits and time series while \textbf{throwing the first iterations away in the name of transient period} \cite[p.~357, emphasis added]{WKD2019}.
+\end{quote}
+No information is given in \cite{WKD2019} on how long this transient lasts or on the initial conditions used. A more rigorous procedure for numerical simulation is therefore still necessary. It is nonetheless a common belief that systems may be simulated for thousands or even millions of iterates without prejudice, a belief that dates back to works of the 1980s such as \cite{HYG1987}. However, it has been shown in \cite{NMS+2018} that many of the results in \cite{HYG1987} do not hold on modern computers: the promise of millions of iterates with a tolerance of $10^{-7}$ is reduced to fewer than one hundred iterates.
+
+Although discarding the transient is considered a necessary step to observe the stationary behaviour of nonlinear dynamical systems, many works do not consider the effects of finite precision. Doubts about the results of numerical computation are not new and are still widely present in the literature \cite{Cor1994,PH1990,Gal2013,Galias2015,Loz2013}. They have gained new relevance with the move towards low-precision arithmetic: Kl\"ower et al.\ \cite{KCPP2023} showed that the logistic map simulated in 16-bit formats collapses onto short spurious periodic orbits, and Uzdila et al.\ \cite{UTTR2024} asked whether a floating-point trajectory can remain at the unstable fixed point of the fractional difference logistic map. At the other extreme, Clean Numerical Simulation reduces truncation and round-off errors with multiple-precision arithmetic until a chaotic trajectory becomes reliable over a prescribed interval \cite{LW2014,Lia2023,ZL2025}. When finite precision is taken into account, one must deal with two dynamical systems at once: (i) the ideal mathematical equation, and (ii) the computer hardware and software that implement its arithmetic operations with finite precision. A detailed description of this viewpoint is given in \cite{Cor1994}.
+
+In this paper we propose an approach based on the basin of attraction of a fixed point. We exploit the \textit{disconnected stability set} to analyse the computation of the stationary regime of discrete maps in floating-point arithmetic, allowing the invariant set to be disconnected. We show that different stationary orbits may be indistinguishable in floating-point arithmetic, using the well-known logistic map as a case study. Since the stability set associated with an unstable fixed point is dense in the domain of the map, every interval created by a rounding operation contains two or more starting points that lead the solution to different stationary regimes, and this situation cannot be resolved by increasing the bit depth. As a consequence, simple periodic orbits do not persist indefinitely, as they would in exact arithmetic, unless the simulation algorithm is chosen judiciously.
+
+The broader aim of this manuscript is to provide further evidence of the risks of using numerical simulation to analyse dynamical systems. One goal is to raise awareness that one is dealing with two dynamical systems at the same time and should therefore be cautious when interpreting simulation results. Following this rationale, we show that convergence of orbits computed in floating-point arithmetic cannot, in general, be guaranteed. Figure~\ref{fig:fig1} gives a simple example.
+
+\begin{figure}[!htb]
+  \centering\includegraphics[width=0.6\textwidth]{figures/fig01.pdf}
+  \caption{\label{fig:fig1}Finite precision makes a computed orbit depart from the true orbit even when the initial condition is exact. The logistic map $y(k)=4y(k-1)(1-y(k-1))$ is iterated from $y(0)=1/8$, which is exactly representable, and compared with a reference orbit computed with 300 significant digits. Although every exact iterate is rational, the denominators grow so fast that the iterates soon cannot be represented, and each rounding error is amplified by the positive Lyapunov exponent. With 10 significant decimal digits (the default in Maple) the error reaches $10^{-3}$ at $k=28$; in IEEE~754 binary64 the same level is reached at $k=51$. Main message: the computed orbit is produced by two interacting dynamical systems, the map and the arithmetic, and is not an orbit of the map alone.}
+\end{figure}
+
+\paragraph{Contributions} The paper makes three contributions.
+\begin{enumerate}
+  \item \emph{A methodology based on the stability set of unstable orbits.} Unstable fixed points and periodic orbits are usually set aside once their instability is established. We show that the set of points converging exactly to them, the disconnected stability set, explains why the stationary regime is lost in floating-point computation. Combined with a necessary condition for computable convergence (Lemma~\ref{lem1}), it implies that for topologically exact maps every rounding interval, at any finite precision, contains points with different exact limits (Corollary~\ref{cor:rounding}).
+  \item \emph{Explicit and quantitative evidence.} We exhibit two numbers that round to the same binary32 value but converge, in exact arithmetic, to the fixed point and to the period-2 orbit of the logistic map. We also show that each additional decimal digit delays the loss of an unstable regime by only $\ln10/\ln|f'(x^*)|$ iterations, a law confirmed to within $1\%$ for the logistic and sine families at seven single-band chaotic parameter values, with a two-band counter-example that shows where the hypotheses fail, and extended to the two-dimensional Lozi map.
+  \item \emph{Rounding can create false stability.} In binary64, an unstable fixed point can capture orbits permanently: for the sine map with $\mu=0.9$, 42 of 199 points of the stability set land exactly on the rounded fixed point and never leave, and two algebraically identical forms of the logistic map settle into different regimes (Fig.~\ref{fig:fig6}). The regime observed is then decided by the arithmetic rather than by the initial condition or the stability of the orbit.
+\end{enumerate}
+The density results of Section~\ref{sec:prelim} are standard consequences of topological exactness \cite{dMvS1993} and are not claimed as new; the novelty lies in using them to analyse floating-point computation. This also distinguishes the present work from two related lines of research. Studies of the dynamical degradation of digital chaos \cite{PH1990,LCM2005,LFS+2009} describe the eventual periodicity of the finite-state map that a computer implements, and an active line of work designs perturbation and delayed-coupling schemes to counteract it \cite{LSWL2024,HL2025,HBL2026,ZRY+2026}; shadowing results \cite{HYG1987,Cor1994} ask whether some true orbit stays close to the computed one. Neither addresses whether the stationary regime reached from a given initial condition is determined by that condition, which is the question answered here.
+
+The rest of the paper is organised as follows. Section~\ref{sec:prelim} collects standard preliminary concepts: interval extensions, orbits and pseudo-orbits, periodic points, topological exactness and the density of pre-images, and invariant measures. Section~\ref{sec:met} presents the methodology: the disconnected stability set, the computable-convergence lemma, its consequence for topologically exact maps, and the numerical procedures used to test it. Sections~\ref{sec:disconnected}, \ref{sec:sine} and~\ref{sec:params} report the results for the logistic map with $r=4$, for the sine map, and for other chaotic parameter values of both families, and Section~\ref{sec:lozi} extends them to the two-dimensional Lozi map. Section~\ref{sec:conc} concludes.
+
+%% ---------------------------------------------------------------------------
+\section{Preliminary concepts}\label{sec:prelim}\label{sec:bac}
+
+This section collects standard material used in the rest of the paper; none of it is claimed as new. Some definitions are borrowed from previous works of the authors \cite{NM2017,NMS+2018,NMAR2017}.
+
+\subsection{Natural interval extension}
+
+An interval is a set of real numbers such that any number lying between two numbers of the set also belongs to the set. We denote an interval by $X=[\underline{X},\overline{X}]$, i.e.\ $X = \{x: \underline{X}\leq x\leq \overline{X}\}$. The natural interval extension of a function and the united extension are defined as follows \cite{MKC2009}.
+
+\begin{definition}[Natural interval extension]\label{def:extension}
+Let $f$ be a function of the real variable $x$. A function $F$ is a \emph{natural interval extension} of $f$ if $F$ agrees with $f$ for degenerate interval arguments, i.e.\ $F([x,x])=f(x)$.
+\end{definition}
+
+\begin{example}\label{ex:poly}
+Consider the polynomial $p(x)=1-5x+\tfrac{1}{3}x^3$ and suppose we wish to bound the range of $p(x)$ for $x\in[2,3]$. Two natural interval extensions of $p$ are
+\begin{align}
+P(X) &= 1-5X+\tfrac{1}{3}X\cdot X\cdot X, \label{eq:P}\\
+Q(X) &= 1-X\left(5-\tfrac{1}{3}X\cdot X\right). \label{eq:Q}
+\end{align}
+\end{example}
+
+\begin{definition}[United extension]\label{def:ue}
+Let $M_1$ and $M_2$ be arbitrary sets and let $g: M_1 \to M_2$ be an arbitrary mapping. The image of a set $X\subseteq M_1$ under $g$ is called the \emph{united extension} and is given by
+\begin{equation}\label{eq:ue}
+  \bar{g}(X)=\bigcup_{x \in X} \{g(x)\}.
+\end{equation}
+\end{definition}
+In other words, $\bar{g}(X)$ is the union of all singletons $\{g(x)\}$ with $x\in X$.
+
+\begin{example}[continuation of Example~\ref{ex:poly}]
+Evaluating \eqref{eq:P} on $[2,3]$ gives
+\begin{equation*}
+P([2,3]) = 1-5[2,3]+\tfrac{1}{3}[2,3]\cdot[2,3]\cdot[2,3] = 1-[10,15]+\left[\tfrac{8}{3},9\right] = \left[-\tfrac{34}{3},0\right],
+\end{equation*}
+whereas \eqref{eq:Q} gives
+\begin{equation*}
+Q([2,3]) = 1-[2,3]\left(5-\left[\tfrac{4}{3},3\right]\right) = 1-[2,3]\left[2,\tfrac{11}{3}\right] = 1-[4,11] = [-10,-3].
+\end{equation*}
+Hence a different but mathematically equivalent expression yields a narrower enclosure. The exact range, i.e.\ the united extension $\bar{p}([2,3])=\left[1-\tfrac{10}{3}\sqrt{5},\,-5\right]$, cannot be obtained by a finite sequence of arithmetic operations on interval end points, since it involves the irrational minimiser $x=\sqrt{5}$; in general its computation requires a numerical algorithm.
+\end{example}
+
+\subsection{Orbits and pseudo-orbits}
+
+Let $n \in \N$ and let $M \subset \R$ be a metric space with metric $d$. The relation
+\begin{equation}\label{eq:01}
+  x_{n+1}=f(x_n),
+\end{equation}
+where $f: M \to M$, is a recursive function, or \emph{map}, of the state space into itself, and $x_n$ is the state at discrete time $n$. The sequence $\{x_n\}$ obtained by iterating Eq.~\eqref{eq:01} from an initial condition $x_0$ is called the orbit of $x_0$ \cite{GL2012}.
+
+\begin{definition}[Orbit]
+An orbit is a sequence of values of a map, denoted by $\{x_n\}$ or $[x_0,x_1,\ldots,x_n]$.
+\end{definition}
+
+Orbits are usually computed with finite-precision computers, which leads to the following definition.
+\begin{definition}[Pseudo-orbit]\label{def:pseudo}
+A \emph{pseudo-orbit} is the $i$th approximation of an orbit $\{x_n\}$, denoted by $\{\hat{x}_{i,n}\}$ or $[\hat{x}_{i,0}, \hat{x}_{i,1},\ldots, \hat{x}_{i,n}]$, with absolute and relative errors given respectively by
+\begin{equation}
+  \kappa_{i,n} = |\hat{x}_{i,n} - x_n|, \qquad
+  \delta_{i,n} = \left| \frac{x_n-\hat{x}_{i,n}}{x_n} \right|.
+\end{equation}
+\end{definition}
+An interval $I_{i,n}$ associated with each value of a pseudo-orbit is given by
+\begin{equation}\label{eq:3}
+  x_{n+1} \in I_{i,n+1} = \left[f(x_{n})(1-\delta_{i,n+1}),\, f(x_{n})(1+\delta_{i,n+1})\right].
+\end{equation}
+
+\subsection{Periodic points and basins of attraction}
+
+Fixed points, $f(x^*)=x^*$, are typically classified according to Lyapunov stability \cite{Gle1994,Gilmore2011}. Periodic points are defined as follows \cite[p.~44]{Kap2000}.
+\begin{definition}[Periodic point]\label{def:fp}
+Let $f^1=f$ and, for every natural number $k\geq 2$, let $f^k = f \circ f^{k-1}$ denote the $k$th functional power of $f$. A point $x^*$ is a periodic point of period $k$ if $d(f^k(x^*),x^*)=0$. A periodic point of period $1$ is a fixed point.
+\end{definition}
+
+The basin of attraction of an attracting fixed point or periodic orbit is the set of initial conditions whose orbits converge to it; in the classical setting it is an open set containing the orbit \cite{Mandal2017}.
+
+\subsection{Topological exactness and density of pre-images}\label{sec:exact}
+
+The following facts are standard in one-dimensional dynamics \cite{dMvS1993}. We state them in the form used later and include short proofs for completeness. Here $S_{x^*}$ denotes the set of points that are mapped exactly onto the periodic orbit $\mathcal{O}$ of $x^*$ in finitely many steps, excluding $\mathcal{O}$ itself; Section~\ref{sec:met} relates it to the stability set.
+
+A map $f:[0,1]\to[0,1]$ is called \emph{topologically exact} (or locally eventually onto) if for every non-empty open set $U\subset[0,1]$ there is $N$ such that $f^N(U)=[0,1]$. The logistic map with $r=4$ and the sine map of Section~\ref{sec:sine} are both topologically exact; this holds for every unimodal map that is topologically conjugate to the full tent map \cite{dMvS1993}.
+
+\begin{proposition}\label{prop:dense}
+Let $f$ be topologically exact on $[0,1]$ and let $x^*$ be a point of a periodic orbit $\mathcal{O}$. Then the disconnected stability set $S_{x^*}$, i.e. the set of points that are mapped exactly onto $\mathcal{O}$ in finitely many steps, excluding $\mathcal{O}$ itself, is dense in $[0,1]$.
+\end{proposition}
+
+\begin{proof}
+Let $U$ be any non-empty open subinterval of $[0,1]$, and let $V=U\setminus\mathcal{O}$, which is open and non-empty because $\mathcal{O}$ is finite. By topological exactness there is $N$ with $f^N(V)=[0,1]\ni x^*$, so some $s\in V$ satisfies $f^N(s)=x^*$. Since $s\notin\mathcal{O}$, $s\in S_{x^*}$. Hence every open interval meets $S_{x^*}$.
+\end{proof}
+
+Non-surjective maps, such as $rx(1-x)$ with $r<4$, require a variant. Let $c$ be the critical point of a unimodal map $f$ and let $J=[f^2(c),f(c)]$ be its core.
+
+\begin{proposition}\label{prop:dense2}
+Let $f:[0,1]\to[0,1]$ be continuous with core $J$, $f(J)=J$, and assume that (i) $f|_J$ is topologically exact and (ii) for every non-empty open $U\subset[0,1]$ there is $N$ such that $f^N(U)$ contains a non-degenerate interval contained in $J$. If $x^*$ belongs to a periodic orbit $\mathcal{O}\subset J$, then $S_{x^*}$ is dense in $[0,1]$.
+\end{proposition}
+
+\begin{proof}
+Let $U\subset[0,1]$ be open and non-empty. By (ii), $f^N(U\setminus\mathcal{O})$ contains an interval $W\subset J$, and $W\setminus\mathcal{O}$ contains an open interval $W'$. By (i), $f^M(W')=J\ni x^*$ for some $M$, so there is $s\in U\setminus\mathcal{O}$ with $f^{N+M}(s)=x^*$, i.e. $s\in S_{x^*}$.
+\end{proof}
+
+For unimodal maps with negative Schwarzian derivative, such as the logistic and sine families, condition (ii) holds whenever there is no attracting periodic orbit, because such maps have no wandering intervals \cite{dMvS1993}.
+
+\subsection{Invariant measures}\label{sec:measures}
+
+A probability measure $\nu$ is invariant under $f$ if $\nu(f^{-1}(A))=\nu(A)$ for every Borel set $A$. Two invariant measures are relevant here. The \emph{natural} (physical) measure describes the distribution of a typical orbit and is the one estimated by long-orbit histograms; for the maps considered here it is absolutely continuous, that is, it has a density \cite{dMvS1993}. The \emph{measure of maximal entropy} describes the distribution of pre-images: the $2^n$ points of $f^{-n}(y)$, each with weight $2^{-n}$, approach it as $n\to\infty$ for typical $y$. For the logistic map with $r=4$ the two measures coincide, and their density is the Beta$(1/2,1/2)$ density $1/(\pi\sqrt{x(1-x)})$ \cite{Ott2002}, a consequence of the conjugacy $x=\sin^2(\pi z/2)$ with the tent map. When the two measures differ, the measure of maximal entropy is singular with respect to Lebesgue measure \cite{dMvS1993}: it has no density, although it may still give positive mass to every interval.
+
+\subsection{The logistic map}
+
+The main example is the logistic map \cite{May1976}
+\begin{equation}\label{eq:15}
+  x_{n+1}=f(x_n)=rx_n(1-x_n),
+\end{equation}
+where $n \in \N$, $x_n \in [0,1]$ and $r \in [0,4]$. The sine map used as a second example is introduced in Section~\ref{sec:sine}.
+
+%% ---------------------------------------------------------------------------
+\section{Methodology}\label{sec:met}
+
+This section contains the methodological contributions of the paper: a set-based description of the region of attraction of an unstable periodic orbit (Section~\ref{sec:dss}), a necessary condition for computing a stationary regime in floating-point arithmetic (Section~\ref{sec:lemma}), its consequence for topologically exact maps (Section~\ref{sec:corollary}), and the numerical procedures used to test these results (Section~\ref{sec:procedures}).
+
+\subsection{Disconnected stability set}\label{sec:dss}
+
+Based on the basin of attraction of a fixed point, we focus our attention on a possibly disconnected set.
+\begin{definition}[Disconnected stability set]\label{def:stableset}
+A set $S\subseteq M$ is called a \emph{stability set} for the fixed point $x^*$ if, for every $s \in S$, $d(f^n(s),x^*) \to 0$ as $n \to \infty$.
+\end{definition}
+
+Some direct consequences of Definition~\ref{def:stableset} are:
+\begin{itemize}
+  \item if $f$ has no fixed point, then $S = \varnothing$;
+  \item if the largest stability set is the singleton $S = \{x^*\}$, then $x^*$ is not attracting (it is unstable);
+  \item if $\{x\colon d(x,x^*)\leq \epsilon\}\subseteq S$ for some $\epsilon>0$, then $x^*$ is attracting;
+  \item if $S = M$, then $x^*$ is globally attracting.
+\end{itemize}
+
+\begin{remark}
+Definition~\ref{def:stableset} establishes a region of attraction for a fixed point, stable or unstable, that need not be connected or compact. This is, in general, different from the classical definitions.
+\end{remark}
+
+\begin{remark}
+We focus on the region of attraction of an \emph{unstable} fixed point, which is generally overlooked in the literature. This is the main motivation for Definition~\ref{def:stableset}, since the classical definition does not focus on disconnected regions.
+\end{remark}
+
+\begin{remark}
+The basin of attraction is a well-known concept, but not with the emphasis given here. The key point of this manuscript is that this set is disconnected, so that several of its components may lie in a given interval. A basin of attraction has been described as a region of the phase space with the property that any orbit starting inside it ultimately converges to the attractor \cite{Mandal2017}. A set-based formulation, as in Definition~\ref{def:stableset}, is useful to investigate the role of unstable fixed points in computer simulation.
+\end{remark}
+
+For an unstable fixed point the stability set consists, apart from the point itself and from a set that is typically empty or negligible, of its \emph{eventual pre-images}: the points mapped exactly onto $x^*$ after finitely many steps, that is, the set $S_{x^*}$ of Section~\ref{sec:exact}. They are obtained by applying the inverse branches of $f$ backwards from $x^*$, discarding at the first step the pre-image that lies on the orbit itself. The same construction applies to a periodic orbit of any period.
+
+\subsection{Computable convergence in floating-point arithmetic}\label{sec:lemma}
+
+We now establish a necessary condition for the convergence of a sequence computed in floating-point arithmetic.
+
+\begin{lemma}[Computable convergence]\label{lem1}
+Let $x_{n+1} = f(x_n)$ be a map and $\{x_n\}$ a sequence with $x_n \to x^*$ as $n \to \infty$. Let $x_0 \in I_{i,0}$, where $I_{i,0}$ is the interval associated with the $i$th pseudo-orbit as in Eq.~\eqref{eq:3}. If the convergence of $\{x_n\}$ is computable in floating-point arithmetic, then $f^n(x_0) \to x^*$ and $\overline{f^n}(I_{i,0}) \to \{x^*\}$ as $n \to \infty$.
+\end{lemma}
+
+\begin{proof}
+Recall that $\overline{f^n}(I_{i,0})$ is the united extension (Definition~\ref{def:ue}) of $f^n$ over the interval $I_{i,0}$. Since $\hat{x}_{i,n}\in I_{i,n}$, each value of the pseudo-orbit is associated with an interval that contains the true orbit, and the computer cannot distinguish between the points of this interval. By Definition~\ref{def:ue},
+\begin{equation*}
+  \bar{f}(I_{i,n})=\bigcup_{x \in I_{i,n}}\{f(x)\}.
+\end{equation*}
+Suppose that $f^n(x_0)\to x^*$ but $\overline{f^n}(I_{i,0})$ does not converge to $\{x^*\}$. Then there exist points $p,q \in I_{i,0}$ such that $f^n(p) \to x_1^*$ and $f^n(q) \to x_2^*$ as $n\to\infty$, with $x_1^* \neq x_2^*$, or such that $f^n(q)$ does not converge at all. Since $p$ and $q$ are represented by the same floating-point number, the limit of the computed sequence is not determined by $x_0$, which contradicts the assumption that the convergence to $x^*$ is computable.
+\end{proof}
+
+\begin{remark}
+Lemma~\ref{lem1} states that, to obtain a stationary orbit in a computer simulation, both $f^n(x_0) \to x^*$ and $\overline{f^n}(I_{i,0}) \to \{x^*\}$ as $n \to \infty$ are required, where $I_{i,0}$ is the interval defined by a rounding operation or by the error accumulated in previous operations. In other words, if some point of $I_{i,0}$ converges to a different limit, stationary orbits cannot be reliably computed, nor can a bifurcation diagram be reliably built. For instance, it is not possible to guarantee that the bifurcation diagram shown in \cite{WKD2019} satisfies this requirement.
+\end{remark}
+
+These results extend directly to periodic orbits of any period: the interval created by rounding should contain only points that converge to the same fixed point or periodic orbit.
+
+
+\subsection{Consequence for topologically exact maps}\label{sec:corollary}
+
+Lemma~\ref{lem1} becomes a strong restriction when combined with the density results of Section~\ref{sec:exact}.
+
+\begin{corollary}\label{cor:rounding}
+Let $f$ satisfy the hypotheses of Proposition~\ref{prop:dense} or Proposition~\ref{prop:dense2}, and let $\mathcal{O}_1\neq\mathcal{O}_2$ be periodic orbits (in $J$, in the second case). Then every interval $I\subset[0,1]$ of positive length, and in particular every rounding interval $I_{i,0}$ of any finite-precision format, contains points $p\in S_{\mathcal{O}_1}$ and $q\in S_{\mathcal{O}_2}$. Hence $\overline{f^n}(I)$ does not converge to a single orbit, and the necessary condition of Lemma~\ref{lem1} fails on $I$.
+\end{corollary}
+
+\begin{proof}
+By Proposition~\ref{prop:dense} or~\ref{prop:dense2}, both stability sets are dense, so $I$ contains points $p$ and $q$ of each. Since $f^n(p)$ reaches $\mathcal{O}_1$ and $f^n(q)$ reaches $\mathcal{O}_2$ in finitely many steps and stays there, $\overline{f^n}(I)$ contains points of both orbits for all large $n$.
+\end{proof}
+
+Corollary~\ref{cor:rounding} does not depend on the number of bits: increasing the precision shrinks $I_{i,0}$ but never removes points with different limits. It does not say how quickly a computed orbit leaves an unstable orbit, nor whether rounding may land exactly on it; these questions are addressed numerically with the procedures below.
+
+\subsection{Numerical procedures}\label{sec:procedures}
+
+\paragraph{P1: construction of the stability set} Starting from a point $x^*$ of the orbit, the inverse branches are applied $n$ times with high precision (50 significant digits), discarding at the first step the pre-image that lies on the orbit. When $f$ is not onto, pre-images exist only for $y\le f(c)$, and the tree is pruned accordingly. Backward iteration contracts, so when many levels are needed the tree can also be computed accurately in binary64.
+
+\paragraph{P2: density and distribution} Density is monitored through the largest gap between consecutive points of $S_{x^*}\cup\{0,1\}$, which must tend to zero as $n$ grows. The distribution of the tree is compared with a reference law by the Kolmogorov--Smirnov test: one-sample against Beta$(1/2,1/2)$ for the logistic map with $r=4$, and otherwise two-sample against a long binary64 orbit, which estimates the natural measure. Because the points are deterministic, $p$-values are used as goodness-of-fit indicators rather than as probabilities.
+
+\paragraph{P3: pairs in one rounding interval} Backward depths from two different orbits are chosen so that the resulting points fall in the same rounding interval of a given format; their exact limits are then confirmed by forward iteration in 60-digit arithmetic.
+
+\paragraph{P4: departure step versus precision} A point of $S_{x^*}$ ten backward steps from $x^*$ is computed with at least 120 digits and iterated forward with $d$ significant digits. The departure step $k(d)$ is the first step, after the orbit has reached $x^*$, at which $|x_k-x^*|>10^{-3}$. Near $x^*$ a representation error of order $10^{-d}$ is amplified by $|f'(x^*)|$ at each step, so the orbit leaves after approximately
+\begin{equation}\label{eq:pred}
+  k(d)\approx \frac{\ln 10}{\ln|f'(x^*)|}\,d + \text{const}
+\end{equation}
+steps. The relevant rate is the local multiplier at $x^*$ rather than the Lyapunov exponent, because the orbit stays on $x^*$ until it leaves. The classical predictability horizon, proportional to $d/\lambda$, is thus specialised to the escape from an unstable orbit, and the measured slope is compared with Eq.~\eqref{eq:pred}.
+
+\paragraph{P5: exact capture in IEEE arithmetic} The points of a level-10 tree are rounded to binary64 or binary32 and iterated 14 times in that format, and we count how many land exactly on the rounded fixed point. In exact arithmetic all of them would.
+
+%% ---------------------------------------------------------------------------
+\section{Results: the logistic map with $r=4$}\label{sec:disconnected}
+
+This section applies the methodology of Section~\ref{sec:met} to the logistic map, Eq.~\eqref{eq:15}, with $r=4$.
+
+\subsection{Construction of the stability set}
+
+The non-trivial fixed point of Eq.~\eqref{eq:15} is $x^* = (r-1)/r$. For $r=4$, $x^*=3/4$, which is well known to be unstable. The inverse of the logistic map with $r=4$ has two branches,
+\begin{equation}\label{eq:mliaux}
+  x_{n-1} = f^{-1}(x_n) = \frac{1 \pm \sqrt{1-x_{n}}}{2},
+\end{equation}
+which, for $x_n = 3/4$, gives
+\begin{equation}\label{eq:inv1}
+  x_{n-1} = \frac{1 \pm \sqrt{1-3/4}}{2} = \frac{1 \pm 1/2}{2} \in \left\{\tfrac{1}{4},\tfrac{3}{4}\right\}.
+\end{equation}
+Following Definition~\ref{def:stableset}, the points $1/4$ and $3/4$ belong to the stability set $S$ of $x^*=3/4$. Discarding the fixed point itself and applying the inverse map to $x_{n-1} = 1/4$ yields
+\begin{equation}\label{eq:solaux}
+  x_{n-2} = \frac{1 \pm \sqrt{1-1/4}}{2} = \frac{2 \pm \sqrt{3}}{4},
+\end{equation}
+that is, $\hat{x}_{-2,1} = 1/2 + \sqrt{3}/4 \approx 0.933$ and $\hat{x}_{-2,2} = 1/2 - \sqrt{3}/4 \approx 0.067$. Here $\hat{x}_{-n,j}$ denotes the $j$th pre-image at backward time $-n$; at $n=1$ the branch $\hat{x}_{-1,1}=3/4$ is discarded because it reproduces the fixed point, and $\hat{x}_{-1,2}=1/4$ is kept. One more backward iteration of $\hat{x}_{-2,1}$ and $\hat{x}_{-2,2}$ gives
+\begin{align*}
+  \hat{x}_{-3,1} &= \tfrac{1}{4}\left(2-\sqrt{2-\sqrt{3}}\right) \approx 0.371, &
+  \hat{x}_{-3,2} &= \tfrac{1}{4}\left(2+\sqrt{2-\sqrt{3}}\right) \approx 0.629, \\
+  \hat{x}_{-3,3} &= \tfrac{1}{4}\left(2-\sqrt{2+\sqrt{3}}\right) \approx 0.017, &
+  \hat{x}_{-3,4} &= \tfrac{1}{4}\left(2+\sqrt{2+\sqrt{3}}\right) \approx 0.983.
+\end{align*}
+Indefinite backward iteration produces a countable set of numbers, all of which belong to $S$. Section~\ref{sec:main} shows that this set is dense in $[0,1]$ and, for the logistic map with $r=4$, describes its statistical distribution.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=0.6\textwidth]{figures/fig02.pdf}
+  \caption{\label{fig:dots}Backward iterations of the logistic map ($r=4$) starting at the unstable fixed point $\hat{x}_0=3/4$, up to $n=-3$. The pre-image $\hat{x}_{-1,1}=3/4$ is discarded because it reproduces the fixed point. Every point shown is mapped exactly onto $3/4$ in finitely many forward steps, so all of them belong to the stability set $S_{3/4}$ even though $3/4$ is unstable. Main message: the stability set of an unstable fixed point is not a single point; it is a countable set that spreads over the whole interval $[0,1]$ as $n$ decreases.}
+\end{figure}
+
+The iterations are illustrated in Figure~\ref{fig:dots}. Following Definition~\ref{def:stableset}, the stability set of the fixed point $x^*=3/4$ is
+\begin{equation}\label{eq:sets}
+  S_{3/4} = \{\hat{x}_0,\hat{x}_{-1,2},\hat{x}_{-2,1},\hat{x}_{-2,2},\hat{x}_{-3,1},\hat{x}_{-3,2},\hat{x}_{-3,3},\hat{x}_{-3,4},\ldots\},
+\end{equation}
+where the subscript $3/4$ indicates the fixed point.
+
+The idea extends to periodic orbits. Figure~\ref{fig:evolution} illustrates the disconnected stability set of the period-4 orbit that contains the point
+\begin{equation}\label{eq:p4}
+  p_4 = \frac{7}{16}-\frac{\sqrt{5}}{16}-\frac{\sqrt{30-6\sqrt{5}}}{16}\approx 0.0432,
+\end{equation}
+whose orbit is $\{0.0432, 0.1654, 0.5523, 0.9891\}$. The existence of a disconnected stability set is clearly visible. The set is countable, since it is a countable union of finite sets.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=0.6\textwidth]{figures/fig03.pdf}
+  \caption{\label{fig:evolution}Backward iterations of the logistic map ($r=4$) from the period-4 point $p_4$ of Eq.~\eqref{eq:p4}, up to $n=-8$; the pre-image lying on the periodic orbit itself is discarded at the first step. Negative time denotes backward iterations. Main message: as for the fixed point in Fig.~\ref{fig:dots}, the points that converge exactly to the period-4 orbit quickly fill the interval $[0,1]$, a consequence of the density result of Proposition~\ref{prop:dense}; for $r=4$ they accumulate near $0$ and $1$ as in a Beta$(1/2,1/2)$ distribution (Section~\ref{sec:main}).}
+\end{figure}
+
+\subsection{Density and distribution}\label{sec:main}
+
+By Proposition~\ref{prop:dense}, the stability sets of all periodic orbits of the logistic map with $r=4$ are dense in $[0,1]$. For this map they also have a known distribution, which procedure P2 confirms.
+
+To analyse the statistical distribution of $S_{3/4}$ (Eq.~\eqref{eq:sets}), the map was iterated 10 times backward from $3/4$ with 50 significant digits, producing $1023$ distinct points (all pre-images at times $-1,\ldots,-10$, excluding the fixed point itself). The values were then rounded to double precision and compared with a Beta distribution with parameters $\alpha=\beta=1/2$ by the one-sample Kolmogorov--Smirnov test. The histogram is shown in Fig.~\ref{fig:hist}(a). The test statistic is $D=1.3\times10^{-3}$ and the $p$-value is $1.000$ to three decimal places, so the hypothesis of a Beta$(1/2,1/2)$ distribution cannot be rejected. The same procedure was applied to $x^*_2 = (5+\sqrt{5})/8$, a point of the period-2 orbit ($f^2(x^*_2) = x^*_2$), discarding its periodic pre-image $(5-\sqrt{5})/8$ at the first step. The histogram of $S_{x^*_2}$ is shown in Fig.~\ref{fig:hist}(b); again $D=3.5\times10^{-3}$ and $p=1.000$. Since these points are generated deterministically rather than sampled at random, the $p$-value is used here as a goodness-of-fit measure. The agreement is expected (Section~\ref{sec:measures}): the backward tree samples the measure of maximal entropy, which for $r=4$ has the Beta$(1/2,1/2)$ density. Section~\ref{sec:sine} shows that for the sine map the stability set is still dense but follows no density. In the original study these computations were carried out with the MATLAB Symbolic Math Toolbox and the \texttt{ks.test} function of R; they are reproduced here with open-source tools (see the Data availability statement).
+
+\begin{figure}[!htb]
+  \centering
+  \begin{tabular}{cc}
+    (a) & (b) \\
+    \includegraphics[width=0.46\textwidth]{figures/fig04.pdf} &
+    \includegraphics[width=0.46\textwidth]{figures/fig05.pdf}
+  \end{tabular}
+  \caption{\label{fig:hist}Histograms of the 1023 points of the stability sets obtained by 10 backward iterations: (a) $S_{3/4}$, for the fixed point $x^*=3/4$; (b) $S_{x^*_2}$, for the period-2 point $x^*_2=(5+\sqrt5)/8$. The dotted line is the Beta density with $\alpha=\beta=0.5$. Kolmogorov--Smirnov test: (a) $D=1.3\times10^{-3}$, (b) $D=3.5\times10^{-3}$, $p=1.000$ in both cases. Main message: both stability sets are dense in $[0,1]$ (Proposition~\ref{prop:dense}), so points of both are interleaved in every subinterval; for $r=4$ they additionally follow the Beta$(1/2,1/2)$ law.}
+\end{figure}
+
+\subsection{Consequences in floating-point arithmetic}
+
+The main consequence of Lemma~\ref{lem1} and of the above observation is that, in floating-point arithmetic, the stationary orbits of the logistic map with $r=4$ cannot be computed for all initial conditions. According to Eqs.~\eqref{eq:inv1} and \eqref{eq:solaux}, all values $s\in S_{3/4}$ except $1/4$ and $3/4$ are irrational, and hence are not floating-point numbers. The computer therefore starts the iterations from an approximation $\hat{x}_{i,0}\in I_{i,0}$ with $|x_0 - \hat{x}_{i,0}| \leq \kappa_{i,0}$. As shown above, the disconnected stability sets of the fixed point and of the period-2 orbit are dense in $[0,1]$ (Proposition~\ref{prop:dense}), so every non-degenerate subinterval of $[0,1]$ contains infinitely many points of both sets. Since rounding is equivalent to creating the interval from which subsequent iterations are computed, there are points in $I_{i,0}$ for which $\overline{f^n}(I_{i,0}) \neq \{\lim_n f^n(x_0)\}$ as $n \to \infty$. The computation of the stationary regime is thus impracticable in finite-precision software. The exceptions are $x_0 = 1/4$ and $x_0 = 3/4$, which are floating-point numbers and belong to $S_{3/4}$.
+
+\begin{remark}
+Computers should be used judiciously in the simulation of dynamical systems. Consider the following GNU Octave code:
+\begin{verbatim}
+x = 0.25 - eps(0.25);
+y = x;
+for k = 1:100
+  x(k+1) = 4*x(k)*(1-x(k));
+  y(k+1) = 4*y(k) - 4*y(k)*y(k);
+end
+\end{verbatim}
+The Octave function \verb|eps| returns the distance from its argument to the next larger floating-point number. The code simulates
+\begin{align}
+  x(k+1) &= 4x(k)(1-x(k)), \label{eq:eq1}\\
+  y(k+1) &= 4y(k)-4y(k)y(k), \label{eq:eq2}
+\end{align}
+which are the same logistic map, so mathematically $y(k) = x(k)$ for all $k$. Nevertheless, as Fig.~\ref{fig:fig6} shows, the results are qualitatively different: $y(k)$ settles at the fixed point $3/4$ while $x(k)$ becomes chaotic.
+\end{remark}
+
+\begin{figure}[!htb]
+  \centering\includegraphics[width=0.8\textwidth]{figures/fig06.pdf}
+  \caption{\label{fig:fig6}Simulation of Eq.~\eqref{eq:eq1} (blue) and Eq.~\eqref{eq:eq2} (red) in IEEE~754 binary64 from the same initial condition $x(0)=y(0)=0.25-\mathrm{eps}(0.25)$. Both orbits first approach the unstable fixed point $3/4$; after about 50 iterations $x(k)$ leaves it and becomes chaotic, whereas $y(k)$ remains at $3/4$. Main message: two algebraically identical expressions of the same map lead to different stationary regimes; dynamical systems theory alone cannot explain the difference, which is due to the interaction between the map and the floating-point arithmetic.}
+\end{figure}
+
+%% ---------------------------------------------------------------------------
+\subsection{Periodic orbits}\label{sec:periodic}
+
+To analyse the period-4 orbit further, we take the point $x(-11)\approx 0.8535$, obtained from $p_4$ (Eq.~\eqref{eq:p4}) by 11 exact backward iterations; it belongs to the disconnected stability set of the period-4 orbit, so in exact arithmetic its orbit reaches $p_4$ at $k=0$ and remains on the cycle forever. We then iterate it forward in finite precision.
+
+An experiment in which the number of significant digits can be set arbitrarily (Maple in the original study; Python's \texttt{decimal} module in the reproduction code) shows that the orbits do not remain on the periodic orbit. Instead, after a short time on the cycle, they settle into a chaotic regime (Fig.~\ref{fig:periodic}). This is explained by the nature of the points in the disconnected stability set: all but very few of them are irrational and therefore have no exact representation in a digital computer.
+
+\begin{figure}[!htb]
+  \centering
+  \begin{tabular}{cc}
+    (a) & (b) \\
+    \includegraphics[width=0.46\textwidth]{figures/fig07.pdf} &
+    \includegraphics[width=0.46\textwidth]{figures/fig08.pdf}
+  \end{tabular}
+  \caption{\label{fig:periodic}Forward iteration of the logistic map ($r=4$) from $x(-11)$, a point of the disconnected stability set of the period-4 orbit, with (a) 10 and (b) 35 significant digits; 35 digits is more than twice the precision of binary64. In exact arithmetic the orbit would remain on the cycle $\{0.0432, 0.1654, 0.5523, 0.9891\}$ for all $k\geq 0$. The computed orbit leaves the cycle at $k=9$ in (a) and at $k=93$ in (b). Main message: increasing the precision delays, but does not prevent, the loss of the periodic orbit.}
+\end{figure}
+
+This situation is not specific to the iteration of the logistic map. For $r=4$ the logistic map has the closed-form solution
+\begin{equation}\label{eq:analsol}
+  x_{n}=\frac{1}{2}-\frac{1}{2}\cosh\left(2^{n}\,\mathrm{arccosh}\left(1-2x_0\right)\right),
+\end{equation}
+where $x_0$ is the initial condition. According to \cite{GRR2010}, this solution goes back to Ulam and von Neumann: substituting $x_n = \sin^2(\pi z_n)$ gives $z_n = 2^n z_0$, that is, $x_n=\tfrac{1}{2}\left[1-\cos\left(2^n \arccos(1-2x_0)\right)\right]$, which is equivalent to Eq.~\eqref{eq:analsol}. With Eq.~\eqref{eq:analsol}, instead of iterating the map, one only needs to set the value of $n$. Using the same starting point and time scale as in Fig.~\ref{fig:periodic}, Fig.~\ref{fig:periodic1} shows the evolution of the supposedly periodic orbit and its breakdown into a chaotic regime. Here there is no accumulation of rounding errors through iteration; the error stems from the truncation inherent in the evaluation of the transcendental functions and of the factor $2^n$, which amplifies any error in $\mathrm{arccosh}(1-2x_0)$. Even for moderate $n$ this computation produces large errors.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=0.6\textwidth]{figures/fig09.pdf}
+  \caption{\label{fig:periodic1}The orbit of Fig.~\ref{fig:periodic} computed with the closed-form solution of Eq.~\eqref{eq:analsol} using 20 significant digits, without iterating the map. The computed orbit leaves the period-4 cycle at $k=56$. Main message: avoiding iteration does not avoid the problem; once the representation of the number is lost, the positive Lyapunov exponent drives the computed orbit away from the true one \cite{MN2016,NM2017}, whatever the (finite) precision used.}
+\end{figure}
+
+\subsection{Numerical example in single precision}\label{sec:example}
+
+We now give an explicit example using the logistic map in single precision (IEEE~754 binary32). The fixed point and the period-2 orbit are
+\begin{equation}\label{eq:xp12}
+  x^* = \frac{3}{4} \quad\text{and}\quad x_2^* = \frac{5 \pm \sqrt{5}}{8},
+\end{equation}
+respectively. Iterating the map backward symbolically 28 times from $3/4$ gives the point $x_{p1}$, which belongs to $S_{3/4}$:
+{\scriptsize
+\[x_{p1} = \frac{2 \sm \sqrt{2 \sm \sqrt{2 \sm \sqrt{2 \sm \sqrt{2 \sm \sqrt{2 \sm \sqrt{2 \sm \sqrt{2 \sm \sqrt{2 \sm \sqrt{2 \sm \sqrt{2 \sm \sqrt{2 \sm \sqrt{2 \sm \sqrt{2 \sm \kappa_1}}}}}}}}}}}}}}{4},\]
+}
+where
+{\scriptsize
+\[\kappa_1 = \sqrt{2 \sm \sqrt{2 \sm \sqrt{2\sm \sqrt{2 \sm \sqrt{2 \sm \sqrt{2 \sm \sqrt{2 \sm \sqrt{2 \sm \sqrt{2 \sm \sqrt{2 \sm \sqrt{2 \sm \sqrt{2 \sm \sqrt{2 \sm \sqrt{3}}}}}}}}}}}}}}.\]
+}
+Starting from $(5 - \sqrt{5})/8$ and iterating backward 26 times gives the point $x_{p2}$, which belongs to the stability set of the period-2 orbit:
+{\scriptsize
+\[x_{p2} = -\frac{\sqrt{{{2}^{a}} \sm \sqrt{{{2}^{b}} \sm \sqrt{{{2}^{c}} \sm \sqrt{{{2}^{\frac{4194305}{4194304}}} \sm \sqrt{{{2}^{\frac{2097153}{2097152}}} \sm \sqrt{{{2}^{\frac{1048577}{1048576}}} \sm \sqrt{{{2}^{\frac{524289}{524288}}} \sm \sqrt{{{2}^{\frac{262145}{262144}}} \sm \kappa_3}}}}}}}} \sm {{2}^{d}}}{{{2}^{\frac{134217729}{67108864}}}},\]
+}
+where
+{\scriptsize
+\[\kappa_3 = \sqrt{{{2}^{\frac{131073}{131072}}} \sm \sqrt{{{2}^{\frac{65537}{65536}}} \sm \sqrt{{{2}^{\frac{32769}{32768}}} \sm \sqrt{{{2}^{\frac{16385}{16384}}} \sm \sqrt{{{2}^{\frac{8193}{8192}}} \sm \sqrt{{{2}^{\frac{4097}{4096}}} \sm \sqrt{{{2}^{\frac{2049}{2048}}} \sm \sqrt{{{2}^{\frac{1025}{1024}}} \sm \kappa_2}}}}}}}},\]
+\[a = \tfrac{33554433}{33554432},\quad b = \tfrac{16777217}{16777216}, \quad c = \tfrac{8388609}{8388608}, \quad d = \tfrac{67108865}{67108864},\]
+\[\kappa_2 = \sqrt{{{2}^{\frac{513}{512}}} \sm \sqrt{{{2}^{\frac{257}{256}}} \sm \sqrt{{{2}^{\frac{129}{128}}} \sm \sqrt{{{2}^{\frac{65}{64}}} \sm \sqrt{{{2}^{\frac{33}{32}}} \sm \sqrt{{{2}^{\frac{17}{16}}} \sm \sqrt{{{2}^{\frac{9}{8}}} \sm \sqrt{{{2}^{\frac{5}{4}}} \sm \sqrt{{{2}^{\frac{3}{2}}} \sm \sqrt{\sqrt{5}+3}}}}}}}}}}.\]
+}
+Numerically,
+\begin{equation}
+  x_{p1} \approx 0.2499999966, \qquad x_{p2} \approx 0.2500000054.
+\end{equation}
+The numbers of backward iterations were chosen so that both points lie in the same single-precision rounding interval. Rounding $x_{p1}$ and $x_{p2}$ to binary32 gives in both cases $0.25$, i.e.\ \texttt{0x3e800000} in hexadecimal. The neighbouring binary32 numbers are \texttt{0x3e7fffff} and \texttt{0x3e800001}, i.e.\ $y_{-}\approx 0.249999985$ and $y_{+}\approx 0.250000030$. Therefore
+\begin{equation*}
+  y_{-} < x_{p1} < 0.25 < x_{p2} < y_{+}, \qquad
+  0.249999985 < 0.2499999966 < 0.25 < 0.2500000054 < 0.250000030,
+\end{equation*}
+and $x_{p1}$ and $x_{p2}$ are both closer to $0.25$ than to $y_{-}$ or $y_{+}$.
+
+In exact arithmetic, $x_{p1}$ converges to the fixed point $3/4$ and $x_{p2}$ converges to the period-2 orbit, yet both are rounded to the same single-precision number. In other words, the rounding interval $I_{i,0}\ni 0.25$ contains points with different limits, so $\overline{f^n}(I_{i,0})$ does not converge to a single stationary regime, and the necessary condition of Lemma~\ref{lem1} is violated. This is illustrated in Fig.~\ref{fig:ilu}.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figures/fig10.pdf}
+  \caption{\label{fig:ilu}The binary32 rounding interval around $0.25$ (shaded), bounded by the neighbouring single-precision numbers $y_{-}$ and $y_{+}$, contains $x_{p1}$ (blue), whose orbit converges to the fixed point $x^*=3/4$, and $x_{p2}$ (red), whose orbit converges to the period-2 orbit $\{(5\pm\sqrt5)/8\}$. Both round to $0.25$ (\texttt{0x3e800000}). Main message: rounding merges initial conditions with different stationary regimes, so the regime observed in a simulation cannot be attributed to the initial condition alone.}
+\end{figure}
+
+%% ---------------------------------------------------------------------------
+\section{Results: the sine map}\label{sec:sine}
+
+The logistic map with $r=4$ is a special case: it has the closed-form solution used in Fig.~\ref{fig:periodic1}, its invariant density is known exactly, and it is conjugate to the tent map by an explicit change of variables. To show that the phenomena described above do not depend on these properties, we repeat the analysis for the sine map
+\begin{equation}\label{eq:sine}
+  x_{n+1} = f(x_n) = \sin(\pi x_n), \qquad x_n\in[0,1],
+\end{equation}
+which is transcendental, has no known closed-form solution and no known closed-form invariant density. It is not $C^1$-conjugate to the logistic map, since a smooth conjugacy would preserve the multiplier of the fixed point, which is $-2$ for the logistic map and about $-2.125$ for the sine map. Its non-trivial fixed point $x^* \approx 0.736484448241517$ is unstable, with $f'(x^*) = \pi\cos(\pi x^*) \approx -2.1251$. The two inverse branches are $f^{-1}_{\pm}(y) = \tfrac12 \pm \left(\tfrac12 - \arcsin(y)/\pi\right)$, so the disconnected stability set $S_{x^*}$ is generated exactly as in Section~\ref{sec:disconnected}, starting from the non-trivial pre-image $1-x^*$. Ten backward levels computed with 50 significant digits give $1023$ points.
+
+\paragraph{Distribution of the stability set} Figure~\ref{fig:sinehist} compares the stability sets of both maps with the natural invariant measure estimated from a binary64 orbit of $10^6$ steps (the Lyapunov exponent of the sine map estimated from the same orbit is $\lambda\approx0.6892$, close to but different from $\ln 2$). For the logistic map the two distributions coincide (two-sample Kolmogorov--Smirnov $D=0.0015$, $p=1$). For the sine map the stability set is still spread over the whole interval and accumulates at both ends, but it is \emph{not} distributed according to the natural measure ($D=0.055$, $p=0.004$). This is expected: the backward tree weights both inverse branches equally and therefore samples the measure of maximal entropy, which coincides with the natural (physical) measure for the logistic map with $r=4$ but not in general. Standard results on unimodal maps imply more: when the measure of maximal entropy and the absolutely continuous invariant measure differ, the former is singular with respect to Lebesgue measure \cite{dMvS1993}. The stability set of the sine map is therefore dense, as Proposition~\ref{prop:dense} guarantees, but follows no probability density at all. The Beta law of Section~\ref{sec:main} is thus an additional property of the logistic map with $r=4$, whereas density, which is all our argument needs, holds for both maps.
+
+\begin{figure}[!htb]
+  \centering\includegraphics[width=\textwidth]{figures/fig11.pdf}
+  \caption{\label{fig:sinehist}Histograms (40 bins) of the 1023 points of the disconnected stability set of the unstable fixed point (grey) and of a $10^6$-step binary64 orbit (black line), for the logistic map (left) and the sine map (right) $x_{n+1}=\sin(\pi x_n)$. For the logistic map the two coincide; for the sine map both cover $[0,1]$ but differ in shape (two-sample KS $p=0.004$). Main message: the stability set is dense for both maps; only for the logistic map with $r=4$ does it also follow a density, Beta$(1/2,1/2)$.}
+\end{figure}
+
+\paragraph{Reaching the fixed point in IEEE arithmetic} The sine map does have a binary64 fixed point: the double nearest to $x^*$, $0.7364844482415167$, satisfies \texttt{sin(pi*x)==x} with NumPy. Nevertheless, none of the $1023$ points of $S_{x^*}$, rounded to binary64 or binary32 and iterated 14 times, lands on it. For the logistic map only $1$ (binary64) and $10$ (binary32) of the $1023$ points of $S_{3/4}$ reach $3/4$ exactly; these are the few pre-images that happen to be representable or round onto representable pre-images. In both maps, therefore, the exact theoretical statement ``every point of $S_{x^*}$ converges to $x^*$'' is almost never observed in floating point.
+
+\paragraph{Dependence on precision} To quantify how precision affects the loss of the stationary regime, a point of $S_{x^*}$ ten backward steps from $x^*$ was computed with 120 digits and then iterated forward with $d$ significant digits, $d=8,10,\dots,60$. We record the first step $k$ after which the orbit is more than $10^{-3}$ away from $x^*$ (Fig.~\ref{fig:depart}). The departure step grows linearly with $d$, with slopes $3.33$ (logistic) and $3.05$ (sine). These agree with the simple prediction $k \approx d\ln 10/\ln|f'(x^*)|$, namely $3.32$ and $3.05$: once the orbit is on the fixed point, the rounding error is amplified by the local expansion rate $|f'(x^*)|$, not by the Lyapunov exponent (which would give $3.34$ for the sine map). For a few values of $d$ the rounded orbit lands exactly on the rounded fixed point and stays there (seven of the 27 values for the logistic map and one for the sine map); which values these are depends on rounding details and cannot be predicted from $d$ alone. Hence increasing precision buys a fixed number of iterations per digit, determined by the local instability, but does not, in general, preserve the stationary regime.
+
+\begin{figure}[!htb]
+  \centering\includegraphics[width=0.6\textwidth]{figures/fig12.pdf}
+  \caption{\label{fig:depart}Iteration at which an orbit started in the disconnected stability set leaves the unstable fixed point (distance $>10^{-3}$), as a function of the working precision $d$ in decimal digits, for the logistic map (circles) and the sine map (squares). Dashed lines have the predicted slope $\ln10/\ln|f'(x^*)|$. Precisions at which the orbit never left the fixed point are omitted. Main message: each extra digit delays the loss of the regime by a fixed number of steps set by $|f'(x^*)|$, for both maps.}
+\end{figure}
+
+%% ---------------------------------------------------------------------------
+\section{Results: other chaotic parameter values}\label{sec:params}
+
+Sections~\ref{sec:disconnected}--\ref{sec:sine} use the full-height maps $r=4$ and $\mu=1$, which map $[0,1]$ onto itself. We now consider the families
+\begin{equation}\label{eq:families}
+  f_r(x) = r x(1-x), \qquad g_\mu(x) = \mu\sin(\pi x),
+\end{equation}
+at $r\in\{3.7,3.8,3.9\}$ and $\mu\in\{0.9,0.95\}$, for which the attractor is chaotic. For these values the binary64 Lyapunov exponent is positive ($\lambda = 0.355$, $0.432$, $0.495$ and $0.353$, $0.404$) and the attractor is a single interval, the core $J=[f^2(c),f(c)]$, where $c=1/2$ is the critical point. We also include $r=3.6$, where the attractor consists of two bands, as a counter-example.
+
+When the map is not onto, Proposition~\ref{prop:dense} does not apply directly: a point $y>f(c)$ has no pre-image, so the backward tree is pruned, and a typical orbit only visits $J$. Proposition~\ref{prop:dense2} of Section~\ref{sec:exact} covers this case.
+
+For both families condition (ii) of Proposition~\ref{prop:dense2} holds whenever there is no attracting periodic orbit, because such maps have no wandering intervals \cite{dMvS1993}; condition (i) holds when the attractor is a single transitive interval, which is what the positive Lyapunov exponent and the single band indicate for the parameter values above. For $r=3.6$ condition (i) fails: $f_{3.6}^2$ maps each of the two bands onto itself and the fixed point $x^*=1-1/r$ lies in the gap between them. No point of the attractor can then be mapped onto $x^*$, and $S_{x^*}$ is not dense.
+
+\paragraph{Numerical evidence} The stability set of $x^*$ was built in binary64 (backward iteration contracts, so it is computed accurately) for up to $n=22$ backward levels. Figure~\ref{fig:params}(a) shows the largest gap between consecutive points of $S_{x^*}\cup\{0,1\}$. For every single-band case the gap decreases with $n$, as Proposition~\ref{prop:dense2} predicts: from $3\times10^{-2}$--$6\times10^{-2}$ at $n=10$ to between $2\times10^{-3}$ and $6\times10^{-3}$ at $n=22$. The decrease is slower and more irregular than for $r=4$ and $\mu=1$, because of the pruning: the largest gap is always centred at the critical point $c=1/2$, whose neighbourhood contains only pre-images of points close to $f(c)$. For $r=3.6$ the gap stays at $0.64$ and the set never enters the attractor, as expected.
+
+\paragraph{Precision} The departure-step experiment of Section~\ref{sec:sine} was repeated for each parameter value with $d=10,15,\dots,60$ digits. Figure~\ref{fig:params}(b) shows that the measured slope agrees with $\ln10/\ln|f'(x^*)|$ to within $1\%$ in all seven single-band cases; the slope ranges from $3.05$ steps per digit ($\mu=1$, $|f'(x^*)|=2.13$) to $4.36$ ($r=3.7$, $|f'(x^*)|=1.7$). Weaker instability gives a few more steps per digit, but the loss of the regime is still only delayed.
+
+\paragraph{Reaching the fixed point in binary64} The level-10 trees contain 199 to 367 points for the single-band cases with $r<4$ and $\mu<1$ (fewer than 1023 because of the pruning). For the logistic map none of these points reaches $x^*$ exactly in binary64. For the sine map, however, 42 of 199 points at $\mu=0.9$ and 7 of 291 at $\mu=0.95$ land exactly on the binary64 fixed point within ten steps and remain there indefinitely. Here rounding makes the unstable fixed point look attracting: the observed regime is decided by the arithmetic, not by the initial condition or by the stability of $x^*$. This is the same conclusion reached in Fig.~\ref{fig:fig6}, now arising from a different map and parameter.
+
+\begin{figure}[!htb]
+  \centering\includegraphics[width=\textwidth]{figures/fig13.pdf}
+  \caption{\label{fig:params}Chaotic parameter values of the logistic family ($r=3.6,3.7,3.8,3.9,4$, solid lines and circles) and the sine family ($\mu=0.9,0.95,1$, dashed lines and squares). (a) Largest gap between consecutive points of the stability set of the fixed point after $n$ backward levels. (b) Measured departure slope (steps per decimal digit) against the prediction $\ln10/\ln|f'(x^*)|$; the dotted line is the identity, and $r=3.6$ is omitted. Main message: for every single-band chaotic parameter the stability set is dense and the precision law holds; density fails only when the attractor splits into bands that exclude $x^*$ ($r=3.6$).}
+\end{figure}
+
+%% ---------------------------------------------------------------------------
+\section{Results: a two-dimensional example, the Lozi map}\label{sec:lozi}
+
+The maps considered so far are one-dimensional and non-invertible, so the stability set of a fixed point is a countable tree of pre-images. To test whether the conclusions survive in two dimensions we consider the Lozi map \cite{Loz1978}
+\begin{equation}\label{eq:lozi}
+  x_{n+1} = 1 - a|x_n| + y_n, \qquad y_{n+1} = b\,x_n, \qquad a=1.7,\; b=0.5 .
+\end{equation}
+This piecewise-linear analogue of the H\'enon map was chosen because its dynamics is understood rigorously: Misiurewicz \cite{Mis1980} proved that, for an open set of parameters containing $(1.7,0.5)$, the map has a hyperbolic strange attractor. The map is invertible, $x_n = y_{n+1}/b$ and $y_n = x_{n+1}-1+a|y_{n+1}/b|$, with constant Jacobian determinant $-b$. Its saddle fixed point in the attractor is $p=(x^*,bx^*)$ with $x^*=1/(1+a-b)=5/11$, and its eigenvalues are
+\[
+  \lambda_{u,s} = \tfrac{1}{2}\bigl(-a \mp \sqrt{a^2+4b}\bigr), \qquad \lambda_u\approx-1.9557,\quad \lambda_s\approx0.2557 .
+\]
+Because the map is invertible, the disconnected stability set of $p$ is no longer a tree of isolated points: it is the stable manifold $W^s(p)$, a curve of zero area that folds repeatedly through the attractor. We grow $W^s(p)$ by iterating the inverse map on a fundamental domain of the local stable eigendirection, refining adaptively so that consecutive points are at most $3\times10^{-3}$ apart, and keep the pieces that fall in the region $|x|\le1.5$, $|y|\le0.75$ containing the attractor.
+
+\paragraph{Density} For a hyperbolic attractor the stable manifold of a saddle point is expected to accumulate on every point of the attractor; in the Lozi case this rests on Misiurewicz's hyperbolicity result. Fig.~\ref{fig:lozi}(b) measures it directly. Using 2000 points sampled from a long orbit on the attractor, the largest distance from an attractor point to $W^s(p)$ decreases from $1.79$ after 10 backward levels to $1.1\times10^{-1}$ after 20 and $1.2\times10^{-2}$ after 28, with no sign of saturation. The median distance falls to $1.5\times10^{-3}$, about half the sampling step along the curve, which is the resolution of the computation rather than a gap of the set. As in one dimension, every small neighbourhood of a point of the attractor therefore contains points whose exact orbits converge to $p$, while neighbouring points do not.
+
+\paragraph{Departure versus precision} Procedure~P5 carries over without change, with $|f'(x^*)|$ replaced by the unstable eigenvalue. We built five starting points on $W^s(p)$ by following the stable eigendirection backwards for about 420 steps with 600 significant digits, and iterated them forward with 16 to 120 digits. In each case the orbit reaches $p$ to within $10^{-6}$ and then stays within $10^{-3}$ of it for a number of steps that grows linearly with the precision (Fig.~\ref{fig:lozi}(c)). The measured slopes lie between $3.432$ and $3.452$ steps per digit, against the prediction $\ln10/\ln|\lambda_u|=3.433$ from Eq.~\eqref{eq:pred}, an agreement within $0.6\%$. With 580 digits the orbits remain on $p$ for 1975 to 1979 steps, which confirms that the departures at lower precision are caused by the arithmetic and not by the construction of the starting points.
+
+\paragraph{False stability} Unlike the sine map at $\mu=0.9$, none of 2000 points of $W^s(p)$ is captured exactly in binary64 or binary32, and the rounded fixed point is not a fixed point of the floating-point map in either format. The false stability reported in Sections~\ref{sec:sine} and~\ref{sec:params} is therefore a property of the particular map and format, not a general feature.
+
+In summary, the escape law and the density of the stability set extend to an invertible two-dimensional map with a hyperbolic attractor; what changes is only the geometry of the stability set, which becomes a curve instead of a countable set. A rigorous two-dimensional analogue of Corollary~\ref{cor:rounding} would require replacing topological exactness by hyperbolicity, and is left for future work.
+
+\begin{figure}[!htb]
+  \centering\includegraphics[width=\textwidth]{figures/fig14.pdf}
+  \caption{\label{fig:lozi}Lozi map, Eq.~\eqref{eq:lozi}, with $a=1.7$, $b=0.5$. (a) Attractor (grey), saddle fixed point $p$ (star) and the part of its stable manifold $W^s(p)$ reached after at most 16 backward levels (blue). (b) Largest and median distance from 2000 attractor points to $W^s(p)$ as a function of the number of backward levels; the dotted line is the sampling step along the curve. (c) Number of steps an orbit started on $W^s(p)$ stays on $p$, against the number of significant digits, for five starting points; the dotted line has the predicted slope $\ln10/\ln|\lambda_u|=3.433$. Main message: in two dimensions the stability set becomes a curve, but it still accumulates on the whole attractor and the precision law holds within $0.6\%$.}
+\end{figure}
+
+%% ---------------------------------------------------------------------------
+\section{Conclusion}\label{sec:conc}
+
+In this paper we have analysed the computation of stationary orbits of the logistic map and of the sine map in floating-point arithmetic. In principle, orbits of the logistic map can be obtained by a simple constructive method: the program starts from an initial condition and, after a sufficient number of iterations, is expected to reach the desired regime. This procedure is common for many other maps, such as the H\'enon and Lozi maps \cite{Loz2013}, and is extensively used to build bifurcation diagrams. However, we have shown that rounding may lead to unreliable results when this procedure is used.
+
+The results are based on a property of the disconnected stability sets associated with unstable fixed points (for instance, of period one and two). The concept of the disconnected stability set is based on the traditional definition of the basin of attraction, but it focuses on the disconnected regions associated with both stable and unstable fixed points. Compared with stable fixed points, the analysis of unstable fixed points is usually neglected: once they are shown to be unstable, there is usually nothing else to do. In this paper we have shown that these points still play a substantial role, and have illustrated this for the logistic map. For instance, although the fixed point $x^*=3/4$ is unstable, its disconnected stability set $S_{3/4}$ contains infinitely many points and is dense in $[0,1]$, as is the set $S_{x_2^*}$ of the period-2 orbit (Proposition~\ref{prop:dense}). Consequently any rounding procedure produces an interval that contains points of both sets. For the logistic map with $r=4$ these sets additionally follow the Beta$(1/2,1/2)$ distribution, which we verified with the Kolmogorov--Smirnov test; for the sine map they remain dense but follow no density.
+
+Our findings show that the simple act of rounding may make the computation impracticable, because the resulting interval contains points that lead the system to two different stationary regimes. This statement extends to periodic orbits of any period for $r=4$, since the disconnected stability set of any period-$k$ orbit can be generated in the same way and consists almost entirely of numbers that are not floating-point numbers. We have also shown that orbits started from points of the disconnected stability set of higher-period orbits do not remain on those orbits and finally settle into a chaotic regime for the same reason. The sine map shows that these conclusions do not rely on the closed-form solution or the Beta law of the logistic map: its stability set is also dense, almost none of its points reach the fixed point in binary32 or binary64, and in both maps each extra decimal digit only delays the loss of the regime by about $\ln10/\ln|f'(x^*)|$ iterations. Section~\ref{sec:params} shows that none of this depends on the full-height parameters: for $r=3.7,3.8,3.9$ and $\mu=0.9,0.95$ the stability set is again dense (Proposition~\ref{prop:dense2}) and the precision law holds within $1\%$. The hypothesis matters, however: in the two-band regime at $r=3.6$ the fixed point lies outside the attractor and its stability set is not dense. Section~\ref{sec:lozi} shows that the picture also survives in two dimensions: for the Lozi map the stability set is the stable manifold of the saddle, it accumulates on the whole attractor, and the precision law holds within $0.6\%$, although no orbit was falsely captured there. We therefore conjecture that this situation cannot be eliminated by increasing the number of bits. On the other hand, simulation over a finite number of iterations, usually limited by the Lyapunov exponent, remains of great importance and can be exploited in areas such as pseudo-random number generation \cite{NM2017,MN2016,WWLC2011}.
+
+As future work, the authors intend to treat periodic windows and multi-band attractors in detail, to prove a two-dimensional analogue of Corollary~\ref{cor:rounding} for hyperbolic attractors such as that of the Lozi map, and to extend the analysis to non-hyperbolic maps such as the H\'enon map, where the density of the stable manifold is not guaranteed. Moreover, since continuous systems without analytical solutions are solved by means of discretisation schemes, similar issues may occur in their discrete models. This work stresses the fundamental role that digital computers play in numerical analysis, with direct consequences for nonlinear science and many other fields.
+
+%% ---------------------------------------------------------------------------
+\section*{CRediT authorship contribution statement}
+%% TODO (authors): confirm the roles below before submission.
+\textbf{Erivelton G. Nepomuceno:} Conceptualization, Methodology, Software, Formal analysis, Writing -- original draft, Supervision.
+\textbf{Eduardo M. A. M. Mendes:} Conceptualization, Formal analysis, Investigation, Writing -- review \& editing.
+\textbf{Daniela C. R. Oliveira:} Formal analysis, Validation, Writing -- review \& editing.
+\textbf{Denis Butusov:} Validation, Investigation, Writing -- review \& editing.
+
+\section*{Declaration of competing interest}
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Data availability}
+No external data were used. All figures and numerical results can be reproduced with the single script \texttt{reproduce\_all.py} (Python, using NumPy, SciPy, mpmath and Matplotlib), provided as supplementary material together with an equivalent Jupyter notebook, \texttt{reproduce\_all.ipynb}, that runs section by section in Google Colab or Jupyter.
+The code is openly available at \url{https://github.com/erivelton-nepomuceno/26disconected-set}.
+%% TODO (authors): after the first Zenodo release, add: ``and archived at \url{https://doi.org/10.5281/zenodo.XXXXXXX}''.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the writing process}
+%% TODO (authors): keep this section only if such tools were used, and edit accordingly.
+During the preparation of this work the authors used [NAME OF TOOL] in order to [REASON]. After using this tool, the authors reviewed and edited the content as needed and take full responsibility for the content of the publication.
+
+\section*{Funding}
+E.~G.~Nepomuceno was supported by the Brazilian research agencies CNPq/INERGE (Grant No.~465704/2014-0), CNPq (Grant No.~425509/2018-4) and FAPEMIG (Grant No.~APQ-00870-17). E.~M.~A.~M.~Mendes acknowledges financial support from CAPES, CNPq (Grant No.~308129/2017-2) and FAPEMIG (Grant No.~APQ-03197-18). D.~Butusov was supported by the Russian Science Foundation (Grant No.~22-19-00573).
+
+\section*{Acknowledgements}
+E.~G.~Nepomuceno is grateful to Dr.~Omer H.~Abdelrahman and Dr.~Regis Riveret for valuable discussions during his research visit to Imperial College London, and to Prof.~Erol Gelenbe for being an inspiration on rigorous methods of mathematical proof.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+
+\end{document}

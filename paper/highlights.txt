@@ -1,0 +1,7 @@
+Highlights
+
+- Stability sets of unstable periodic orbits are dense for topologically exact maps.
+- Two numbers rounding to one binary32 value converge to different regimes.
+- Density and a precision law hold for single-band chaos in logistic and sine maps.
+- Each extra digit delays the regime loss by only ln10/ln|f'(x*)| iterations.
+- Lozi map (2D): the stable manifold fills the attractor and the precision law holds.
