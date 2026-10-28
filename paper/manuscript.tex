@@ -3,6 +3,8 @@
 \documentclass[preprint,12pt]{elsarticle}
 
 \usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
 \usepackage{graphicx}
 \usepackage{lineno}
 \usepackage[hidelinks]{hyperref}
@@ -444,10 +446,10 @@ Numerically,
   x_{p1} \approx 0.2499999966, \qquad x_{p2} \approx 0.2500000054.
 \end{equation}
 The numbers of backward iterations were chosen so that both points lie in the same single-precision rounding interval. Rounding $x_{p1}$ and $x_{p2}$ to binary32 gives in both cases $0.25$, i.e.\ \texttt{0x3e800000} in hexadecimal. The neighbouring binary32 numbers are \texttt{0x3e7fffff} and \texttt{0x3e800001}, i.e.\ $y_{-}\approx 0.249999985$ and $y_{+}\approx 0.250000030$. Therefore
-\begin{equation*}
-  y_{-} < x_{p1} < 0.25 < x_{p2} < y_{+}, \qquad
+\begin{gather*}
+  y_{-} < x_{p1} < 0.25 < x_{p2} < y_{+},\\
   0.249999985 < 0.2499999966 < 0.25 < 0.2500000054 < 0.250000030,
-\end{equation*}
+\end{gather*}
 and $x_{p1}$ and $x_{p2}$ are both closer to $0.25$ than to $y_{-}$ or $y_{+}$.
 
 In exact arithmetic, $x_{p1}$ converges to the fixed point $3/4$ and $x_{p2}$ converges to the period-2 orbit, yet both are rounded to the same single-precision number. In other words, the rounding interval $I_{i,0}\ni 0.25$ contains points with different limits, so $\overline{f^n}(I_{i,0})$ does not converge to a single stationary regime, and the necessary condition of Lemma~\ref{lem1} is violated. This is illustrated in Fig.~\ref{fig:ilu}.
