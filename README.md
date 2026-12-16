@@ -7,7 +7,7 @@ Code and manuscript for:
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/erivelton-nepomuceno/26disconected-set/blob/main/code/reproduce_all.ipynb)
 [![reproduce](https://github.com/erivelton-nepomuceno/26disconected-set/actions/workflows/reproduce.yml/badge.svg)](https://github.com/erivelton-nepomuceno/26disconected-set/actions/workflows/reproduce.yml)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.XXXXXXX.svg)](https://doi.org/10.5281/zenodo.XXXXXXX)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25305385.svg)](https://doi.org/10.5281/zenodo.25305385)
 
 ## What the paper shows
 
