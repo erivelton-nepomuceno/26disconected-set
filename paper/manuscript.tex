@@ -32,13 +32,14 @@
 
 \begin{frontmatter}
 
-\title{Aa novel approach to the floating-point computation of the stationary regime of discrete maps using disconnected stability sets}
+\title{On computable convergence of nonlinear maps in finite precision}
 
 \author[a]{Erivelton G. Nepomuceno\corref{cor1}}
 \ead{erivelton.nepomuceno@mu.ie}
 \author[b]{Eduardo M. A. M. Mendes}
 \author[c]{Daniela C. R. Oliveira}
-\author[d]{Denis Butusov}
+\author[d]{Andriana S. L. O. Campanharo}
+\author[e]{Denis Butusov}
 
 \cortext[cor1]{Corresponding author.}
 
@@ -48,7 +49,9 @@
   city={Belo Horizonte}, state={MG}, country={Brazil}}
 \affiliation[c]{organization={Department of Mathematics and Statistics, Federal University of S\~ao Jo\~ao del-Rei},
   city={S\~ao Jo\~ao del-Rei}, state={MG}, country={Brazil}}
-\affiliation[d]{organization={Youth Research Institute, Saint Petersburg Electrotechnical University ``LETI''},
+\affiliation[d]{organization={Department of Biodiversity and Biostatistics, Institute of Biosciences, S\~ao Paulo State University},
+  city={Botucatu}, state={SP}, country={Brazil}}
+\affiliation[e]{organization={Youth Research Institute, Saint Petersburg Electrotechnical University ``LETI''},
   addressline={5 Professora Popova st.}, postcode={197376}, city={Saint Petersburg}, country={Russia}}
 
 \begin{abstract}
@@ -64,7 +67,7 @@ Dynamical systems \sep Computer simulation \sep Floating-point arithmetic \sep L
 %% ---------------------------------------------------------------------------
 \section{Introduction}\label{sec:intro}
 
-Experimental studies of nonlinear maps usually involve numerical simulation based on floating-point arithmetic \cite{PC1987,IEE2008,Ove2001,Gol1991,Pal2007,BOT2015}. Such maps are recursive functions \cite{Kap2000,Nep2014,Fei1978,MNK2018,LFS+2009}, which are ubiquitous in many fields. Recursive functions are used to solve a variety of problems, from numerical algorithms for differential equations \cite{BKP+2018}, system identification \cite{NP1990,Bil2013,Lju1987}, cryptography \cite{MYCW2015,WWLC2011}, communication \cite{BBA+2003} and optimisation techniques \cite{ABM+2007} to machine learning \cite{WD1992}. Efficient algorithms have recently been developed to solve many problems in nonlinear science, and new trends can be observed, such as methods based on interval arithmetic \cite{Gal2013,Galias2015,AHL2025} or on symmetric integration \cite{BKP+2018}. The stability and bifurcation analysis of chaotic systems continues to attract the attention of many researchers \cite{GT2022,SD2022,DM2021}, including the topological characterisation of chaotic attractors through their unstable periodic orbits \cite{MLR2025}. Several approaches are based on the analysis of finite-precision errors \cite{NM2017,MN2016,Nep2014}, such as the lower bound error \cite{NMS+2018}, which can be used to detect unreliable orbits. These examples show that this is an active topic of research; yet problems with the computation of recursive functions remain.
+Experimental studies of nonlinear maps usually involve numerical simulation based on floating-point arithmetic \cite{PC1987,IEE2008,Ove2001,Gol1991,Pal2007,BOT2015}. Such maps are recursive functions \cite{Kap2000,Nep2014,Fei1978,MNK2018,LFS+2009}, which are ubiquitous in many fields. Recursive functions are used to solve a variety of problems, from numerical algorithms for differential equations \cite{BKP+2018}, system identification \cite{NP1990,Bil2013,Lju1987}, cryptography \cite{MYCW2015,WWLC2011}, communication \cite{BBA+2003} and optimisation techniques \cite{ABM+2007} to machine learning \cite{WD1992}. Efficient algorithms have recently been developed to solve many problems in nonlinear science, and new trends can be observed, such as methods based on interval arithmetic \cite{Gal2013,Galias2015,AHL2025} or on symmetric integration \cite{BKP+2018}. The stability and bifurcation analysis of chaotic systems continues to attract the attention of many researchers \cite{GT2022,SD2022,DM2021}, including the topological characterisation of chaotic attractors through their unstable periodic orbits \cite{MLR2025} and the chaotic dynamics that can arise on the boundary of a basin of attraction \cite{FGJ2024}. Several approaches are based on the analysis of finite-precision errors \cite{NM2017,MN2016,Nep2014}, such as the lower bound error \cite{NMS+2018}, which can be used to detect unreliable orbits. These examples show that this is an active topic of research; yet problems with the computation of recursive functions remain.
 
 A widespread practice in the analysis of nonlinear dynamical systems is to iterate a map a \textit{sufficient} number of times to discard the transient. The authors of \cite{WSL2013} analyse the effects of double-precision errors using 1200 iterations, of which the first 600 are discarded to avoid transient effects. Ott \cite{Ott2002} applied a similar strategy to build a bifurcation diagram, using 1000 iterates and discarding the first 500. Bifurcation diagrams have commonly been built with this notion of a transient period \cite{Agu1996a,CT1997,GS2000b,Ott2002,Gilmore2011,THA2011,SJT2013,FSB2014,Say2015,MPH2016,CML2017,CM2018,Rou2019,WKD2019}. To illustrate this situation, consider the numerical analysis in Section~4 (``Numerical analysis: Emergence of chaos'') of \cite{WKD2019}:
 \begin{quote}
@@ -72,7 +75,7 @@ In this section, dynamical behaviours of the proposed implicit common-emitter Co
 \end{quote}
 No information is given in \cite{WKD2019} on how long this transient lasts or on the initial conditions used. A more rigorous procedure for numerical simulation is therefore still necessary. It is nonetheless a common belief that systems may be simulated for thousands or even millions of iterates without prejudice, a belief that dates back to works of the 1980s such as \cite{HYG1987}. However, it has been shown in \cite{NMS+2018} that many of the results in \cite{HYG1987} do not hold on modern computers: the promise of millions of iterates with a tolerance of $10^{-7}$ is reduced to fewer than one hundred iterates.
 
-Although discarding the transient is considered a necessary step to observe the stationary behaviour of nonlinear dynamical systems, many works do not consider the effects of finite precision. Doubts about the results of numerical computation are not new and are still widely present in the literature \cite{Cor1994,PH1990,Gal2013,Galias2015,Loz2013}. They have gained new relevance with the move towards low-precision arithmetic: Kl\"ower et al.\ \cite{KCPP2023} showed that the logistic map simulated in 16-bit formats collapses onto short spurious periodic orbits, and Uzdila et al.\ \cite{UTTR2024} asked whether a floating-point trajectory can remain at the unstable fixed point of the fractional difference logistic map. At the other extreme, Clean Numerical Simulation reduces truncation and round-off errors with multiple-precision arithmetic until a chaotic trajectory becomes reliable over a prescribed interval \cite{LW2014,Lia2023,ZL2025}. When finite precision is taken into account, one must deal with two dynamical systems at once: (i) the ideal mathematical equation, and (ii) the computer hardware and software that implement its arithmetic operations with finite precision. A detailed description of this viewpoint is given in \cite{Cor1994}.
+Although discarding the transient is considered a necessary step to observe the stationary behaviour of nonlinear dynamical systems, many works do not consider the effects of finite precision. Doubts about the results of numerical computation are not new and are still widely present in the literature \cite{Cor1994,PH1990,Gal2013,Galias2015,Loz2013}. They have gained new relevance with the move towards low-precision arithmetic: Kl\"ower et al.\ \cite{KCPP2023} showed that the logistic map simulated in 16-bit formats collapses onto short spurious periodic orbits, and Uzdila et al.\ \cite{UTTR2024} asked whether a floating-point trajectory can remain at the unstable fixed point of the fractional difference logistic map. Reduced and mixed precision are now routine in scientific machine learning \cite{HGWL2024}, and the expressive power and error propagation of neural networks under floating-point operations have become research topics in their own right \cite{PHLP2024,AR2024}. At the other extreme, Clean Numerical Simulation reduces truncation and round-off errors with multiple-precision arithmetic until a chaotic trajectory becomes reliable over a prescribed interval \cite{LW2014,Lia2023,ZL2025}. When finite precision is taken into account, one must deal with two dynamical systems at once: (i) the ideal mathematical equation, and (ii) the computer hardware and software that implement its arithmetic operations with finite precision. A detailed description of this viewpoint is given in \cite{Cor1994}.
 
 In this paper we propose an approach based on the basin of attraction of a fixed point. We exploit the \textit{disconnected stability set} to analyse the computation of the stationary regime of discrete maps in floating-point arithmetic, allowing the invariant set to be disconnected. We show that different stationary orbits may be indistinguishable in floating-point arithmetic, using the well-known logistic map as a case study. Since the stability set associated with an unstable fixed point is dense in the domain of the map, every interval created by a rounding operation contains two or more starting points that lead the solution to different stationary regimes, and this situation cannot be resolved by increasing the bit depth. As a consequence, simple periodic orbits do not persist indefinitely, as they would in exact arithmetic, unless the simulation algorithm is chosen judiciously.
 
@@ -552,6 +555,7 @@ As future work, the authors intend to treat periodic windows and multi-band attr
 \textbf{Erivelton G. Nepomuceno:} Conceptualization, Methodology, Software, Formal analysis, Writing -- original draft, Supervision.
 \textbf{Eduardo M. A. M. Mendes:} Conceptualization, Formal analysis, Investigation, Writing -- review \& editing.
 \textbf{Daniela C. R. Oliveira:} Formal analysis, Validation, Writing -- review \& editing.
+\textbf{Andriana S. L. O. Campanharo:} Formal analysis, Validation, Writing -- review \& editing. %% TODO: confirm roles
 \textbf{Denis Butusov:} Validation, Investigation, Writing -- review \& editing.
 
 \section*{Declaration of competing interest}
@@ -567,7 +571,7 @@ The code is openly available at \url{https://github.com/erivelton-nepomuceno/26d
 During the preparation of this work the authors used [NAME OF TOOL] in order to [REASON]. After using this tool, the authors reviewed and edited the content as needed and take full responsibility for the content of the publication.
 
 \section*{Funding}
-E.~G.~Nepomuceno was supported by the Brazilian research agencies CNPq/INERGE (Grant No.~465704/2014-0), CNPq (Grant No.~425509/2018-4) and FAPEMIG (Grant No.~APQ-00870-17). E.~M.~A.~M.~Mendes acknowledges financial support from CAPES, CNPq (Grant No.~308129/2017-2) and FAPEMIG (Grant No.~APQ-03197-18). D.~Butusov was supported by the Russian Science Foundation (Grant No.~22-19-00573).
+E.~G.~Nepomuceno was supported by the Brazilian research agencies CNPq/INERGE (Grant No.~465704/2014-0), CNPq (Grant No.~425509/2018-4) and FAPEMIG (Grant No.~APQ-00870-17). E.~M.~A.~M.~Mendes acknowledges financial support from CAPES, CNPq (Grant No.~308129/2017-2) and FAPEMIG (Grant No.~APQ-03197-18). A.~S.~L.~O.~Campanharo was supported by the S\~ao Paulo Research Foundation (FAPESP) (Grant No.~2023/06563-9). D.~Butusov was supported by the Russian Science Foundation (Grant No.~22-19-00573).
 
 \section*{Acknowledgements}
 E.~G.~Nepomuceno is grateful to Dr.~Omer H.~Abdelrahman and Dr.~Regis Riveret for valuable discussions during his research visit to Imperial College London, and to Prof.~Erol Gelenbe for being an inspiration on rigorous methods of mathematical proof.

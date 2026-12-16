@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this code, please cite the paper and the archived software."
-title: "Code for 'A novel approach to the floating-point computation of the stationary regime of discrete maps using disconnected stability sets'"
+title: "Code for 'On computable convergence of nonlinear maps in finite precision'"
 type: software
 license: MIT
 version: 1.0.0
@@ -15,15 +15,18 @@ authors:
     given-names: Eduardo M. A. M.
     affiliation: Universidade Federal de Minas Gerais
   - family-names: Oliveira
-    given-names: Diego C. R.
+    given-names: Daniela C. R.
     affiliation: Universidade Federal de São João del-Rei
+  - family-names: Campanharo
+    given-names: Andriana S. L. O.
+    affiliation: Universidade Estadual Paulista (UNESP)
   - family-names: Butusov
     given-names: Denis N.
     affiliation: Saint Petersburg Electrotechnical University "LETI"
 keywords: [floating-point arithmetic, discrete maps, stability set, logistic map, Lozi map, chaos, reproducibility]
 preferred-citation:
   type: article
-  title: "A novel approach to the floating-point computation of the stationary regime of discrete maps using disconnected stability sets"
+  title: "On computable convergence of nonlinear maps in finite precision"
   journal: "Nonlinear Science"
   year: 2026
   authors:
@@ -32,6 +35,8 @@ preferred-citation:
     - family-names: Mendes
       given-names: Eduardo M. A. M.
     - family-names: Oliveira
-      given-names: Diego C. R.
+      given-names: Daniela C. R.
+    - family-names: Campanharo
+      given-names: Andriana S. L. O.
     - family-names: Butusov
       given-names: Denis N.

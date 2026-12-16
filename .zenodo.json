@@ -1,5 +1,5 @@
 {
-  "title": "Reproducible code for 'A novel approach to the floating-point computation of the stationary regime of discrete maps using disconnected stability sets'",
+  "title": "Reproducible code for 'On computable convergence of nonlinear maps in finite precision'",
   "upload_type": "software",
   "description": "Single Python script and Jupyter notebook reproducing every number and figure of the paper (logistic, sine and Lozi maps; mpmath arbitrary precision and IEEE binary32/binary64).",
   "creators": [
@@ -12,8 +12,12 @@
       "affiliation": "Universidade Federal de Minas Gerais"
     },
     {
-      "name": "Oliveira, Diego C. R.",
+      "name": "Oliveira, Daniela C. R.",
       "affiliation": "Universidade Federal de São João del-Rei"
+    },
+    {
+      "name": "Campanharo, Andriana S. L. O.",
+      "affiliation": "Universidade Estadual Paulista (UNESP)"
     },
     {
       "name": "Butusov, Denis N.",

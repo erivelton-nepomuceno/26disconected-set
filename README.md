@@ -1,9 +1,9 @@
-# Floating-point computation of stationary regimes: disconnected stability sets
+# On computable convergence of nonlinear maps in finite precision
 
 Code and manuscript for:
 
-> E. G. Nepomuceno, E. M. A. M. Mendes, D. C. R. Oliveira, D. N. Butusov.
-> *A novel approach to the floating-point computation of the stationary regime of discrete maps using disconnected stability sets*. Submitted to *Nonlinear Science* (Elsevier), 2026.
+> E. G. Nepomuceno, E. M. A. M. Mendes, D. C. R. Oliveira, A. S. L. O. Campanharo, D. N. Butusov.
+> *On computable convergence of nonlinear maps in finite precision*. Submitted to *Nonlinear Science* (Elsevier), 2026.
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/erivelton-nepomuceno/26disconected-set/blob/main/code/reproduce_all.ipynb)
 [![reproduce](https://github.com/erivelton-nepomuceno/26disconected-set/actions/workflows/reproduce.yml/badge.svg)](https://github.com/erivelton-nepomuceno/26disconected-set/actions/workflows/reproduce.yml)

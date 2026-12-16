@@ -4,9 +4,9 @@ reproduce_all.py
 ================
 Reproduces every figure and every numerical result of
 
-    E. G. Nepomuceno, E. M. A. M. Mendes, D. C. R. Oliveira, D. Butusov,
-    "A novel approach on the floating-point computation of the stationary
-    regime of discrete maps using disconnected stability sets",
+    E. G. Nepomuceno, E. M. A. M. Mendes, D. C. R. Oliveira,
+    A. S. L. O. Campanharo, D. Butusov,
+    "On computable convergence of nonlinear maps in finite precision",
     submitted to Nonlinear Science (Elsevier).
 
 The original study used Maple 2017, MATLAB (Symbolic Math Toolbox, vpa),
