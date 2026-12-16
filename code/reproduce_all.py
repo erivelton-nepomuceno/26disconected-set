@@ -629,13 +629,15 @@ save(fig, "fig13.pdf")
 
 # ---------------------------------------------------------------------------
 # Section 7 / Figure 14: a two-dimensional example -- the Lozi map
-#   x' = 1 - a|x| + y,  y' = b x,  a = 1.7, b = 0.5 (Lozi 1978)
+#   x' = 1 - a|x| + y,  y' = b x,  a = 1.7, b = 0.3 (inside the parameter
+#   region where Misiurewicz 1980 proved a hyperbolic strange attractor:
+#   b > 0, a*sqrt(2) - b > 2, 2a + b < 4)
 # The stability set of the saddle fixed point is its stable manifold W^s,
 # grown here by iterating the (explicit) inverse map on a fundamental domain.
 # ---------------------------------------------------------------------------
 from scipy.spatial import cKDTree
-log("\n[Section 7, Fig. 14] Lozi map x'=1-a|x|+y, y'=bx, a=1.7, b=0.5")
-LA, LB = 1.7, 0.5
+log("\n[Section 7, Fig. 14] Lozi map x'=1-a|x|+y, y'=bx, a=1.7, b=0.3")
+LA, LB = 1.7, 0.3
 def lozi_inv(X, Y):
     x = Y / LB
     return x, X - 1 + LA * np.abs(x)
@@ -699,11 +701,11 @@ for n, mx, md in zip(lz_depths, lz_max, lz_med):
     if n in (5, 10, 15, 20, 24, 28):
         log(f"  W^s up to n={n:2d}: max distance to attractor points {mx:.2e}, "
             f"median {md:.2e}")
-log("  (the median saturates at about h/2, set by the curve sampling step h = 3e-3)")
+log("  (beyond n = 20 the distances are limited by the curve sampling step h = 3e-3)")
 
 # departure versus precision
 mpm.mp.dps = 600
-LAm, LBm = mpm.mpf(17) / 10, mpm.mpf(5) / 10
+LAm, LBm = mpm.mpf(17) / 10, mpm.mpf(3) / 10
 xsm = 1 / (1 + LAm - LBm); ysm = LBm * xsm
 lsm = (-LAm + mpm.sqrt(LAm**2 + 4 * LBm)) / 2
 def lz_qpoint(eps):
@@ -720,7 +722,7 @@ def lz_qpoint(eps):
     return best
 def lz_depart(X0, Y0, d, kmax=3000):
     with mpm.workdps(d):
-        a_, b_ = mpm.mpf(17) / 10, mpm.mpf(5) / 10
+        a_, b_ = mpm.mpf(17) / 10, mpm.mpf(3) / 10
         X, Y, reach = +X0, +Y0, None
         for k in range(1, kmax):
             X, Y = 1 - a_ * abs(X) + Y, b_ * X

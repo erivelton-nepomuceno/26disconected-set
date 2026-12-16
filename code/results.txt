@@ -72,21 +72,21 @@ Python 3.12.3 | numpy 2.4.4 | mpmath 1.3.0 | scipy 1.17.1 | Linux-6.18.44-fc-v15
   sine     a=1.0   x*=0.7364844482 f'(x*)=-2.12514 lambda=0.689 bands=1 |S|(10 lv)=1023 hits64=0/1023 max gap n=10: 4.78e-03, n=22: 4.97e-06 (centred at x=0.5000), S-points in attractor=4194294 slope=3.051 pred=3.054
   -> saved figures/fig13.pdf
 
-[Section 7, Fig. 14] Lozi map x'=1-a|x|+y, y'=bx, a=1.7, b=0.5
-  fixed point = (0.4545454545, 0.2272727273), eigenvalues -1.955667, 0.255667
-  W^s up to n= 5: max distance to attractor points 1.79e+00, median 5.74e-01
-  W^s up to n=10: max distance to attractor points 1.79e+00, median 5.73e-01
-  W^s up to n=15: max distance to attractor points 8.92e-01, median 2.46e-01
-  W^s up to n=20: max distance to attractor points 1.11e-01, median 1.93e-02
-  W^s up to n=24: max distance to attractor points 3.48e-02, median 2.92e-03
-  W^s up to n=28: max distance to attractor points 1.17e-02, median 1.45e-03
-  (the median saturates at about h/2, set by the curve sampling step h = 3e-3)
-  start (+0.688324, +0.684466) [422 backward steps]: slope 3.452 steps/digit; 580 digits: departs after 1975 steps
-  start (+0.524679, +0.364431) [422 backward steps]: slope 3.435 steps/digit; 580 digits: departs after 1979 steps
-  start (-0.013012, -0.642874) [422 backward steps]: slope 3.450 steps/digit; 580 digits: departs after 1976 steps
-  start (+0.618190, +0.547308) [422 backward steps]: slope 3.445 steps/digit; 580 digits: departs after 1977 steps
-  start (-0.002648, -0.657843) [423 backward steps]: slope 3.432 steps/digit; 580 digits: departs after 1976 steps
-  predicted slope ln10/ln|lambda_u| = 3.433
+[Section 7, Fig. 14] Lozi map x'=1-a|x|+y, y'=bx, a=1.7, b=0.3
+  fixed point = (0.4166666667, 0.1250000000), eigenvalues -1.861187, 0.161187
+  W^s up to n= 5: max distance to attractor points 1.44e+00, median 4.58e-01
+  W^s up to n=10: max distance to attractor points 1.36e+00, median 3.69e-01
+  W^s up to n=15: max distance to attractor points 1.25e-01, median 2.77e-02
+  W^s up to n=20: max distance to attractor points 1.54e-02, median 3.66e-03
+  W^s up to n=24: max distance to attractor points 1.54e-02, median 3.59e-03
+  W^s up to n=28: max distance to attractor points 1.54e-02, median 3.59e-03
+  (beyond n = 20 the distances are limited by the curve sampling step h = 3e-3)
+  start (+0.495738, +0.272167) [315 backward steps]: slope 3.699 steps/digit; 580 digits: departs after 2138 steps
+  start (+0.563834, +0.398905) [316 backward steps]: slope 3.705 steps/digit; 580 digits: departs after 2140 steps
+  start (+0.726941, -0.328647) [317 backward steps]: slope 3.719 steps/digit; 580 digits: departs after 2135 steps
+  start (+0.472017, +0.228017) [315 backward steps]: slope 3.706 steps/digit; 580 digits: departs after 2149 steps
+  start (+0.171388, -0.331509) [316 backward steps]: slope 3.720 steps/digit; 580 digits: departs after 2136 steps
+  predicted slope ln10/ln|lambda_u| = 3.707
   float64: 0/2000 points captured exactly; rounded fixed point is a fixed point of the floating-point map: False
   float32: 0/2000 points captured exactly; rounded fixed point is a fixed point of the floating-point map: False
   -> saved figures/fig14.pdf
