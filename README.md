@@ -5,7 +5,7 @@ Code and manuscript for:
 > E. G. Nepomuceno, E. M. A. M. Mendes, D. C. R. Oliveira, A. S. L. O. Campanharo, D. N. Butusov.
 > *On computable convergence of nonlinear maps in finite precision*. Submitted to *Nonlinear Science* (Elsevier), 2026.
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/erivelton-nepomuceno/26disconected-set/blob/main/code/reproduce_all.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/erivelton-nepomuceno/26disconected-set/blob/main/R0/code/reproduce_all.ipynb)
 [![reproduce](https://github.com/erivelton-nepomuceno/26disconected-set/actions/workflows/reproduce.yml/badge.svg)](https://github.com/erivelton-nepomuceno/26disconected-set/actions/workflows/reproduce.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25305384.svg)](https://doi.org/10.5281/zenodo.25305384)
 
@@ -22,20 +22,21 @@ and the two-dimensional Lozi map.
 ## Repository layout
 
 ```
-paper/                 LaTeX source (elsarticle), bibliography, highlights, figures
-code/
-  reproduce_all.py     single script: every number and figure in the paper
-  reproduce_all.ipynb  the same code as a Jupyter/Colab notebook, one section per figure
-  requirements.txt     numpy, scipy, mpmath, matplotlib
-  results.txt          reference output, for comparison with your own run
-  figures/             reference figures fig01.pdf ... fig14.pdf
+R0/                    first submission (R0)
+  paper/               LaTeX source (elsarticle), bibliography, highlights, figures
+  code/
+    reproduce_all.py   single script: every number and figure in the paper
+    reproduce_all.ipynb the same code as a Jupyter/Colab notebook, one section per figure
+    requirements.txt   numpy, scipy, mpmath, matplotlib
+    results.txt        reference output, for comparison with your own run
+    figures/           reference figures fig01.pdf ... fig14.pdf
 .github/workflows/     continuous check that the script still reproduces results.txt
 ```
 
 ## Reproducing the results
 
 ```bash
-cd code
+cd R0/code
 python -m pip install -r requirements.txt
 python reproduce_all.py      # about 3 minutes; writes figures/ and results.txt
 ```
@@ -71,8 +72,8 @@ See `CITATION.cff`, or use the Zenodo DOI above for the archived version.
 
 ## Licence
 
-Code (`code/`): MIT, see `LICENSE`.
-Paper text and figures (`paper/`): CC BY 4.0, see `paper/LICENSE`.
+Code (`R0/code/`): MIT, see `LICENSE`.
+Paper text and figures (`R0/paper/`): CC BY 4.0, see `R0/paper/LICENSE`.
 
 ## Contact
 

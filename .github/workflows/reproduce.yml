@@ -14,18 +14,18 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install dependencies
-        run: python -m pip install -r code/requirements.txt
+        run: python -m pip install -r R0/code/requirements.txt
       - name: Run the reproduction script
-        working-directory: code
+        working-directory: R0/code
         run: |
           cp results.txt results_reference.txt
           python reproduce_all.py
       - name: Compare with the committed results (version line excluded)
-        working-directory: code
+        working-directory: R0/code
         run: diff <(grep -v '^Python' results_reference.txt) <(grep -v '^Python' results.txt)
       - uses: actions/upload-artifact@v4
         with:
           name: figures-and-results
           path: |
-            code/figures/
-            code/results.txt
+            R0/code/figures/
+            R0/code/results.txt

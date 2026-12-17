@@ -12,7 +12,8 @@ results.zip
 *.fls
 *.fdb_latexmk
 *.synctex.gz
-paper/manuscript.pdf
+R0/paper/manuscript_R0.pdf
+R0/cover/
 .DS_Store
 *.spl
 *-PC-*
