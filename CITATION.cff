@@ -3,10 +3,10 @@ message: "If you use this code, please cite the paper and the archived software.
 title: "Code for 'On computable convergence of nonlinear maps in finite precision'"
 type: software
 license: MIT
-version: 1.0.2
-date-released: 2026-12-16
+version: 1.0.3
+date-released: 2026-12-17
 repository-code: "https://github.com/erivelton-nepomuceno/26disconected-set"
-doi: 10.5281/zenodo.25306016
+doi: 10.5281/zenodo.25305384
 authors:
   - family-names: Nepomuceno
     given-names: Erivelton G.
